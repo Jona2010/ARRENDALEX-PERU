@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArrendaLex · Monopoly del Arrendamiento Peruano 2026</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justify-content: center; padding: 16px; min-height: 100vh; }
+.app { width: 100%; max-width: 900px; }
+
+#name-screen {
+  min-height: 480px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 30px 20px;
+  background: radial-gradient(ellipse at center, #1e3a1e 0%, #0d1f0d 100%);
+  border-radius: 14px; border: 3px solid #c9a84c;
+}
+.ns-logo { font-size: 36px; font-weight: 900; letter-spacing: 3px; color: #fff; background: #c0392b; padding: 10px 28px; border-radius: 6px; margin-bottom: 6px; font-style: italic; }
+.ns-sub { font-size: 11px; color: #c9a84c; letter-spacing: 2px; margin-bottom: 6px; text-transform: uppercase; }
+.ns-law { font-size: 9px; color: #7a9a6a; margin-bottom: 22px; letter-spacing: 0.5px; text-align: center; }
+.ns-label { font-size: 13px; color: #e8d5a0; margin-bottom: 8px; letter-spacing: 1px; }
+.ns-input { width: 280px; padding: 12px 16px; border-radius: 8px; border: 2px solid #c9a84c; background: #0d1f0d; color: #fff; font-size: 15px; margin-bottom: 16px; text-align: center; outline: none; }
+.ns-input:focus { border-color: #f0d080; }
+.ns-rules { background: rgba(0,0,0,0.3); border: 1px solid #3a5a2a; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; max-width: 420px; }
+.ns-rules-title { font-size: 11px; color: #f0d080; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.5px; }
+.ns-rule { font-size: 10px; color: #b8d0a8; line-height: 1.6; }
+.ns-token-row { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; justify-content: center; }
+.ns-token { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #555; background: #1a2e1a; cursor: pointer; font-size: 22px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.ns-token:hover, .ns-token.sel { border-color: #c9a84c; background: #2a3e1a; transform: scale(1.1); }
+.ns-token-lbl { font-size: 10px; color: #888; margin-top: 4px; text-align: center; }
+.ns-start { padding: 13px 40px; background: #c9a84c; color: #1a0a00; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 1px; transition: opacity 0.2s; }
+.ns-start:hover { opacity: 0.88; }
+
+#board-screen { display: none; }
+.board-wrap { background: #1e3a1e; border: 3px solid #c9a84c; border-radius: 12px; padding: 4px; position: relative; }
+
+.player-hud { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #0d1f0d; border-bottom: 1.5px solid #c9a84c; border-radius: 8px 8px 0 0; flex-wrap: wrap; gap: 6px; }
+.hud-player { display: flex; align-items: center; gap: 8px; }
+.hud-token { font-size: 22px; }
+.hud-name { font-size: 13px; font-weight: 700; color: #f0d080; }
+.hud-role { font-size: 9px; color: #888; letter-spacing: 1px; }
+.hud-stats { display: flex; gap: 12px; align-items: center; }
+.hud-stat { text-align: center; }
+.hud-val { font-size: 16px; font-weight: 700; color: #c9a84c; }
+.hud-lbl { font-size: 8px; color: #666; letter-spacing: 0.5px; }
+.exit-btn { background: #5a1a1a; border: 1px solid #c0392b; color: #f0b0a0; font-size: 10px; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700; letter-spacing: 0.5px; transition: all 0.2s; }
+.exit-btn:hover { background: #7a2020; }
+
+.status-banner { padding: 6px 14px; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; transition: all 0.3s; }
+.status-win { background: rgba(76,175,80,0.2); color: #a5d6a7; border-bottom: 1px solid rgba(76,175,80,0.4); }
+.status-lose { background: rgba(229,57,53,0.2); color: #ef9a9a; border-bottom: 1px solid rgba(229,57,53,0.4); }
+.status-neutral { background: rgba(201,168,76,0.15); color: #e8d5a0; border-bottom: 1px solid rgba(201,168,76,0.3); }
+.status-danger { background: rgba(229,57,53,0.35); color: #ffc9c4; border-bottom: 1px solid rgba(229,57,53,0.6); animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.7;} }
+
+.board-grid { display: grid; grid-template-columns: 96px repeat(9, 1fr) 96px; grid-template-rows: 96px repeat(9, 1fr) 96px; gap: 2px; background: #16301a; width: 100%; aspect-ratio: 1/1; max-height: 660px; }
+.cell { background: #faf7ec; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8px; text-align: center; position: relative; overflow: hidden; cursor: pointer; transition: filter 0.15s, transform 0.1s; padding: 2px 1px; border-radius: 2px; }
+.cell:hover { filter: brightness(1.07); }
+.cell.corner { background: #f0ead4; }
+.cell.owned { box-shadow: inset 0 0 0 2px #2c9a3c; }
+.cell.owned::after { content: "✓"; position: absolute; top: 1px; right: 2px; font-size: 9px; color: #1a7a2a; font-weight: 900; z-index: 5; background: #cdeccd; border-radius: 50%; width: 13px; height: 13px; line-height: 13px; text-align: center; }
+
+.color-bar { position: absolute; left: 0; right: 0; height: 12px; }
+.bar-bottom { bottom: 0; height: 12px; position: absolute; left: 0; right: 0; }
+.bar-left { top: 0; bottom: 0; left: 0; width: 12px; height: auto; position: absolute; }
+.bar-right { top: 0; bottom: 0; right: 0; width: 12px; height: auto; position: absolute; }
+
+.cell-name { font-size: 9px; font-weight: 800; color: #0a0a0a; line-height: 1.15; z-index: 1; padding: 0 1px; text-transform: uppercase; letter-spacing: 0px; word-break: break-word; }
+.cell-price { font-size: 9px; color: #000; z-index: 1; margin-top: 3px; font-weight: 800; }
+.cell-icon { font-size: 20px; z-index: 1; margin: 1px 0; }
+.cell-sub { font-size: 7px; color: #2a2a2a; z-index: 1; line-height: 1.2; }
+.cell-tax { font-size: 9px; font-weight: 800; color: #0a0a0a; z-index: 1; line-height: 1.15; }
+.cell-tax-val { font-size: 7.5px; color: #222; z-index: 1; line-height: 1.2; }
+
+.corner-content { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.corner-big { font-size: 10px; font-weight: 900; color: #0a0a0a; text-align: center; line-height: 1.2; }
+.corner-icon { font-size: 30px; }
+.go-arrow { font-size: 11px; color: #b0271b; font-weight: 900; }
+
+.board-center { grid-column: 2/11; grid-row: 2/11; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #e8f0df; gap: 5px; padding: 8px; border-radius: 4px; }
+.center-logo-box { background: #c0392b; padding: 8px 22px; border-radius: 5px; text-align: center; }
+.center-logo { font-size: 24px; font-weight: 900; color: #fff; font-style: italic; letter-spacing: 2px; }
+.center-sub { font-size: 9px; color: #ffd; letter-spacing: 1px; }
+.center-art { font-size: 30px; margin: 2px 0; }
+.center-tagline { font-size: 9px; color: #2a4a2a; font-weight: 700; letter-spacing: 0.3px; text-align: center; line-height: 1.5; }
+.dice-row { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+.die { width: 38px; height: 38px; border-radius: 6px; background: #fff; border: 1.5px solid #333; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #1a1a1a; }
+.roll-btn { padding: 9px 20px; background: #2c5e2c; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; letter-spacing: 0.5px; }
+.roll-btn:hover { background: #3a7a3a; }
+.roll-btn:disabled { background: #555; cursor: not-allowed; }
+
+#props-panel { padding: 10px 14px; background: #0d1f0d; border-top: 1.5px solid #c9a84c; }
+.props-title { font-size: 11px; color: #f0d080; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px; display: flex; justify-content: space-between; align-items: center; }
+.props-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
+.prop-chip { font-size: 11px; padding: 4px 10px; border-radius: 12px; background: #1a2e1a; border: 1px solid; color: #eee; display: flex; align-items: center; gap: 5px; }
+.props-empty { font-size: 12px; color: #777; font-style: italic; }
+
+#legend { padding: 9px 14px; background: #0d1f0d; border-top: 1px solid #2a4a2a; border-radius: 0 0 8px 8px; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #b6cca6; }
+.leg-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+#q-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; padding: 12px; }
+#q-overlay.show { display: flex; }
+.q-modal { background: #0d1f0d; border: 2px solid #c9a84c; border-radius: 14px; padding: 20px; max-width: 420px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.qm-cat { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; margin-bottom: 10px; letter-spacing: 0.5px; }
+.qm-jailbadge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; margin-bottom: 10px; background: rgba(229,57,53,0.25); color: #ef9a9a; border: 1px solid rgba(229,57,53,0.5); }
+.qm-defendbadge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; margin-bottom: 10px; background: rgba(56,138,221,0.25); color: #8ec0f0; border: 1px solid rgba(56,138,221,0.5); }
+.qm-prop { font-size: 13px; font-weight: 700; color: #f0d080; margin-bottom: 4px; }
+.qm-price { font-size: 11px; color: #c9a84c; margin-bottom: 10px; }
+.qm-text { font-size: 12px; color: #e8d5a0; line-height: 1.6; margin-bottom: 6px; }
+.qm-art { font-size: 10px; color: #c9a84c; margin-bottom: 14px; font-style: italic; }
+.qm-opts { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+.qm-opt { background: #1a2e1a; border: 1px solid #2a4a2a; border-radius: 8px; padding: 9px 12px; color: #ddd; font-size: 11px; cursor: pointer; display: flex; align-items: flex-start; gap: 8px; text-align: left; transition: all 0.18s; }
+.qm-opt:hover:not(:disabled) { border-color: #c9a84c; background: #243824; }
+.qm-opt:disabled { cursor: not-allowed; }
+.qm-opt.correct { border-color: #4caf50; background: rgba(76,175,80,0.15); color: #a5d6a7; }
+.qm-opt.wrong { border-color: #e53935; background: rgba(229,57,53,0.12); color: #ef9a9a; }
+.qm-letter { width: 18px; height: 18px; min-width: 18px; border-radius: 50%; background: #2a4a2a; border: 1px solid #3a6a3a; font-size: 9px; color: #c9a84c; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.qm-opt.correct .qm-letter { background: #4caf50; border-color: #4caf50; color: #fff; }
+.qm-opt.wrong .qm-letter { background: #e53935; border-color: #e53935; color: #fff; }
+.qm-feedback { display: none; border-radius: 8px; padding: 10px 12px; font-size: 11px; line-height: 1.5; margin-bottom: 10px; white-space: pre-line; }
+.qm-feedback.show { display: block; }
+.qm-feedback.ok { background: rgba(76,175,80,0.1); border: 1px solid rgba(76,175,80,0.3); color: #a5d6a7; }
+.qm-feedback.no { background: rgba(229,57,53,0.1); border: 1px solid rgba(229,57,53,0.3); color: #ef9a9a; }
+.qm-close { width: 100%; padding: 10px; background: #c9a84c; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; color: #1a0a00; cursor: pointer; display: none; }
+.qm-close.show { display: block; }
+
+.player-token { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 24px; z-index: 10; filter: drop-shadow(0 0 5px rgba(201,168,76,1)); animation: bounce 0.5s ease; }
+@keyframes bounce { 0%{transform:translate(-50%,-95%);} 60%{transform:translate(-50%,-35%);} 100%{transform:translate(-50%,-50%);} }
+
+#confirm-overlay, #end-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 150; align-items: center; justify-content: center; padding: 16px; }
+#confirm-overlay.show, #end-overlay.show { display: flex; }
+.confirm-modal { background: #0d1f0d; border: 2px solid #c0392b; border-radius: 14px; padding: 24px; max-width: 360px; width: 100%; text-align: center; }
+.confirm-title { font-size: 16px; color: #f0d080; font-weight: 700; margin-bottom: 10px; }
+.confirm-text { font-size: 12px; color: #cdbba0; line-height: 1.6; margin-bottom: 20px; }
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btn { flex: 1; padding: 11px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.btn-cancel { background: #2a4a2a; color: #cde0c0; }
+.btn-confirm { background: #c0392b; color: #fff; }
+.end-modal { background: #0d1f0d; border: 3px solid #c9a84c; border-radius: 16px; padding: 30px 24px; max-width: 400px; width: 100%; text-align: center; }
+.end-icon { font-size: 50px; margin-bottom: 12px; }
+.end-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.end-rank { display: inline-block; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; margin-bottom: 14px; border: 1px solid; }
+.end-score { font-size: 30px; color: #c9a84c; font-weight: 800; margin: 10px 0; }
+.end-msg { font-size: 13px; color: #b8c8a8; line-height: 1.6; margin-bottom: 18px; }
+.end-stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 18px; }
+.end-stat-box { background: #1a2e1a; border: 1px solid #2a4a2a; border-radius: 8px; padding: 8px; }
+.end-stat-v { font-size: 18px; font-weight: 700; color: #c9a84c; }
+.end-stat-l { font-size: 9px; color: #889; }
+.end-btn { padding: 11px 24px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin: 0 4px; }
+.btn-restart { background: #c9a84c; color: #1a0a00; }
+.btn-quit { background: transparent; border: 1.5px solid #c9a84c; color: #f0d080; }
+
+#toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1a2e1a; border: 1px solid #c9a84c; color: #f0d080; padding: 8px 18px; border-radius: 20px; font-size: 12px; opacity: 0; transition: opacity 0.4s; z-index: 200; pointer-events: none; white-space: nowrap; }
+#toast.show { opacity: 1; }
+.streak-flames { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="name-screen">
+  <div class="ns-logo">ArrendaLex</div>
+  <div class="ns-sub">🇵🇪 Arrendamiento · Lima</div>
+  <div class="ns-law">Actualizado 2026 · C.C. Arts. 1666–1712 · C.P.C. Arts. 585/594 · Ley 32430 · Ley 30933</div>
+  <div class="ns-label">¿Cuál es tu nombre, arrendatario?</div>
+  <input class="ns-input" id="player-name-input" type="text" placeholder="Tu nombre aquí..." maxlength="20" />
+  <div class="ns-rules">
+    <div class="ns-rules-title">📜 Reglas clave</div>
+    <div class="ns-rule">• Empiezas con <b>1500 puntos</b> de capital.<br>
+    • Para <b>ganar una propiedad</b> debes responder bien una pregunta legal; si fallas pierdes puntos según el valor del distrito.<br>
+    • Cada vez que <b>pasas por GO</b> ganas S/200 + la <b>renta de todas tus propiedades</b>.<br>
+    • Si <b>caes en tu propia propiedad</b>, defiéndela con otra pregunta; si fallas la pierdes y te restan <b>el doble</b> de su valor.<br>
+    • Si tu puntaje baja de <b>1000 puntos, pierdes el juego</b>.</div>
+  </div>
+  <div class="ns-label">Elige tu ficha</div>
+  <div class="ns-token-row">
+    <div style="text-align:center"><div class="ns-token" data-tok="🎩" onclick="selectToken(this)">🎩</div><div class="ns-token-lbl">Notario</div></div>
+    <div style="text-align:center"><div class="ns-token" data-tok="🏠" onclick="selectToken(this)">🏠</div><div class="ns-token-lbl">Inquilino</div></div>
+    <div style="text-align:center"><div class="ns-token" data-tok="⚖️" onclick="selectToken(this)">⚖️</div><div class="ns-token-lbl">Abogado</div></div>
+    <div style="text-align:center"><div class="ns-token" data-tok="🔑" onclick="selectToken(this)">🔑</div><div class="ns-token-lbl">Agente</div></div>
+    <div style="text-align:center"><div class="ns-token" data-tok="📜" onclick="selectToken(this)">📜</div><div class="ns-token-lbl">Gestor</div></div>
+  </div>
+  <button class="ns-start" onclick="startBoard()">🎲 Entrar al tablero</button>
+</div>
+
+<div id="board-screen">
+  <div class="board-wrap">
+    <div class="player-hud">
+      <div class="hud-player">
+        <div class="hud-token" id="hud-token">🎩</div>
+        <div>
+          <div class="hud-name" id="hud-name">Jugador</div>
+          <div class="hud-role">Arrendatario · Lima 2026</div>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div class="hud-stat"><div class="hud-val" id="hud-score">1500</div><div class="hud-lbl">Puntos</div></div>
+        <div class="hud-stat"><div class="hud-val" id="hud-props">0</div><div class="hud-lbl">Propiedades</div></div>
+        <div class="hud-stat"><div class="hud-val" id="hud-streak">0</div><div class="hud-lbl">Racha</div></div>
+        <div class="hud-stat"><div class="hud-val" id="hud-pos">GO</div><div class="hud-lbl">Casilla</div></div>
+        <button class="exit-btn" onclick="askExit()">✕ Salir</button>
+      </div>
+    </div>
+    <div class="status-banner status-neutral" id="status-banner">⚖️ Empieza tu partida · Lanza los dados</div>
+    <div class="board-grid" id="board-grid"></div>
+    <div id="props-panel">
+      <div class="props-title">
+        <span>🏠 Mis propiedades ganadas</span>
+        <span style="font-size:9px;color:#888;" id="props-count-lbl">0 de 22 distritos</span>
+      </div>
+      <div class="props-list" id="props-list"><span class="props-empty">Aún no has ganado propiedades. Responde bien las preguntas para conquistarlas.</span></div>
+    </div>
+    <div id="legend">
+      <div class="leg-item"><span class="leg-dot" style="background:#7B4A12;"></span>Derechos básicos</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#1668B0;"></span>Obligaciones</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#B81E6A;"></span>Posesión y privacidad</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#C46A10;"></span>Plazo y desalojo</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#B32424;"></span>Subarriendo y desalojo</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#B8920A;"></span>Venta y tributos 2026</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#1E7A3C;"></span>Devolución del bien</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#15508F;"></span>Premium / maestro</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div id="q-overlay">
+  <div class="q-modal">
+    <div id="qm-badge-wrap"></div>
+    <div class="qm-prop" id="qm-prop"></div>
+    <div class="qm-price" id="qm-price"></div>
+    <div class="qm-text" id="qm-text"></div>
+    <div class="qm-art" id="qm-art"></div>
+    <div class="qm-opts" id="qm-opts"></div>
+    <div class="qm-feedback" id="qm-feedback"></div>
+    <button class="qm-close" id="qm-close" onclick="closeQuestion()">Continuar →</button>
+  </div>
+</div>
+
+<div id="confirm-overlay">
+  <div class="confirm-modal">
+    <div class="confirm-title">¿Salir del juego?</div>
+    <div class="confirm-text">Tu partida actual se perderá. ¿Seguro que deseas salir y volver a la pantalla de inicio?</div>
+    <div class="confirm-btns">
+      <button class="confirm-btn btn-cancel" onclick="cancelExit()">Seguir jugando</button>
+      <button class="confirm-btn btn-confirm" onclick="confirmExit()">Sí, salir</button>
+    </div>
+  </div>
+</div>
+
+<div id="end-overlay">
+  <div class="end-modal">
+    <div class="end-icon" id="end-icon">🏆</div>
+    <div class="end-title" id="end-title"></div>
+    <div id="end-rank-wrap"></div>
+    <div class="end-score" id="end-score"></div>
+    <div class="end-msg" id="end-msg"></div>
+    <div class="end-stats-row" id="end-stats-row"></div>
+    <button class="end-btn btn-restart" onclick="restartGame()">🔄 Jugar de nuevo</button>
+    <button class="end-btn btn-quit" onclick="quitToStart()">🏠 Inicio</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const DICE_FACES = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+const START_SCORE = 1500;
+const LOSE_THRESHOLD = 1000;
+
+// Colores mejorados por grupo temático (alto contraste, legibles)
+const C = {
+  brown:"#7B4A12", lblue:"#1668B0", pink:"#B81E6A", orange:"#C46A10",
+  red:"#B32424", yellow:"#B8920A", green:"#1E7A3C", blue:"#15508F"
+};
+
+const CELLS = [
+  { id:0, type:"corner", name:"SALIDA", icon:"🚀", sub:"GO · Cobras S/200 al pasar", corner:"go" },
+  { id:1, type:"prop", name:"CERCADO DE LIMA", dist:"Cercado de Lima", price:"S/60", color:C.brown, art:"Art.1666 C.C.", pts:60,
+    q:"¿Qué define el Art. 1666 del Código Civil sobre el arrendamiento?",
+    opts:["El arrendador cede el uso del bien a cambio de una renta","El inquilino puede modificar el bien libremente","La renta siempre se paga por adelantado","El contrato debe durar mínimo 5 años"], ans:0,
+    exp:"El Art. 1666 C.C. define el arrendamiento: el arrendador se obliga a ceder temporalmente al arrendatario el uso de un bien por cierta renta." },
+  { id:2, type:"chest", name:"CAJA LEGAL", icon:"📦", sub:"Saca una carta" },
+  { id:3, type:"prop", name:"EL AGUSTINO", dist:"El Agustino", price:"S/60", color:C.brown, art:"Art.1666 C.C.", pts:60,
+    q:"El propietario te pide un acuerdo verbal (sin contrato escrito). ¿Es válido en Perú 2026?",
+    opts:["Sí, la ley no exige forma escrita, pero el escrito protege mejor","No, todo contrato debe ser notarial","Solo vale con 3 testigos","Es nulo sin registro en SUNARP"], ans:0,
+    exp:"El Art. 1666 C.C. no exige forma escrita. Sin embargo, en 2026 se recomienda contrato escrito con firmas legalizadas e inscripción en el RAV del Fondo Mivivienda para acceder al desalojo express (Ley 30933)." },
+  { id:4, type:"tax", name:"IMPUESTO\nDE RENTA", icon:"💸", sub:"Arrendamiento Justo", pts:-100 },
+  { id:5, type:"rail", name:"REGISTRO\nRAV", icon:"📋", sub:"Mivivienda", pts:50 },
+  { id:6, type:"prop", name:"SANTA ANITA", dist:"Santa Anita", price:"S/100", color:C.lblue, art:"Art.1681 C.C.", pts:100,
+    q:"El arrendador no reparó una fuga que existía antes de tu llegada. ¿Quién paga?",
+    opts:["Tú, porque ya vives ahí","El arrendador, debe entregar y mantener el bien en buen estado","La municipalidad","Depende de quién la causó"], ans:1,
+    exp:"El Art. 1681 C.C. obliga al arrendador a entregar el bien en estado de servir y mantenerlo así durante toda la vigencia del contrato." },
+  { id:7, type:"prop", name:"SAN JUAN DE LURIGANCHO", dist:"San Juan de Lurigancho", price:"S/100", color:C.lblue, art:"Art.1682 C.C.", pts:100,
+    q:"¿Qué reparación SÍ debe pagar el arrendatario según el Código Civil?",
+    opts:["Cambio de tuberías antiguas","Pintura exterior del edificio","Pequeñas reparaciones de mantenimiento ordinario","Refacción del techo por lluvias"], ans:2,
+    exp:"El Art. 1682 C.C. establece que el arrendatario debe asumir las reparaciones de mantenimiento ordinario y pequeñas que exija el uso del bien." },
+  { id:8, type:"chance", name:"SUERTE\nLEGAL", icon:"❓", sub:"¡Carta de suerte!" },
+  { id:9, type:"prop", name:"LOS OLIVOS", dist:"Los Olivos", price:"S/120", color:C.lblue, art:"Art.1682 C.C.", pts:120,
+    q:"Tu contrato dice 'uso residencial'. ¿Puedes instalar una bodega comercial?",
+    opts:["Sí, es tu derecho como arrendatario","Solo si el arrendador no se entera","No, debes usar el bien conforme al destino pactado","Sí si pagas más alquiler"], ans:2,
+    exp:"El Art. 1682 C.C. obliga a usar el bien solo para el destino pactado. El uso distinto es causal de resolución y de desalojo express bajo la Ley 30933." },
+  { id:10, type:"corner", name:"SOLO DE\nVISITA", icon:"👀", sub:"Solo mirando · Sin multa", corner:"visit" },
+  { id:11, type:"prop", name:"SAN MIGUEL", dist:"San Miguel", price:"S/140", color:C.pink, art:"Const. Art.2", pts:140,
+    q:"¿Puede el arrendador entrar al inmueble sin tu permiso para 'supervisar'?",
+    opts:["Sí, es de su propiedad","Sí con 24h de aviso","No, tienes derecho a la posesión pacífica e inviolabilidad del domicilio","Solo en emergencia grave"], ans:2,
+    exp:"El arrendatario tiene derecho a la posesión pacífica. El Art. 2 de la Constitución protege la inviolabilidad del domicilio. Necesita tu autorización u orden judicial." },
+  { id:12, type:"util", name:"EMPRESA\nELÉCTRICA", icon:"⚡", sub:"Servicio básico", pts:50 },
+  { id:13, type:"prop", name:"PUEBLO LIBRE", dist:"Pueblo Libre", price:"S/140", color:C.pink, art:"Art.1681 C.C. / C.P.", pts:140,
+    q:"El arrendador corta la luz para forzarte a salir. ¿Es legal en Perú 2026?",
+    opts:["Sí, es su derecho","Solo con 30 días de aviso","No, es 'desalojo de hecho' ilegal y puede ser delito","Sí si el contrato venció"], ans:2,
+    exp:"Cortar servicios básicos para forzar la salida es ilegal. Es 'desalojo de hecho' y puede configurar coacción (Art.151 C.P.). El propietario debe usar el desalojo judicial o el express notarial (Ley 30933)." },
+  { id:14, type:"prop", name:"MAGDALENA", dist:"Magdalena", price:"S/160", color:C.pink, art:"Ley 30933 / Art.594 C.P.C.", pts:160,
+    q:"¿Qué cláusula permite el desalojo express en 15-51 días según la Ley 30933?",
+    opts:["Cláusula penal","Cláusula de allanamiento a futuro","Cláusula de exclusividad","Cláusula resolutoria simple"], ans:1,
+    exp:"La cláusula de allanamiento a futuro (Art. 594 C.P.C. y Ley 30933) permite el desalojo express. El inquilino se compromete a desocupar el inmueble por vencimiento o falta de pago. Requiere firmas legalizadas e inscripción en el RAV." },
+  { id:15, type:"rail", name:"NOTARÍA\nPÚBLICA", icon:"🚂", sub:"Legalización\nde firmas", pts:50 },
+  { id:16, type:"prop", name:"BREÑA", dist:"Breña", price:"S/180", color:C.orange, art:"Ley 30933 art.7", pts:180,
+    q:"¿Cuáles son las causales del desalojo express según la Ley 30933?",
+    opts:["Solo el vencimiento del contrato","Vencimiento del plazo o incumplimiento del pago de la renta","Cualquier discusión entre las partes","Solo el subarrendamiento"], ans:1,
+    exp:"El Art. 7 de la Ley 30933 establece dos causales para el desalojo express: 1) vencimiento del plazo del contrato, o 2) incumplimiento del pago de la renta convenida." },
+  { id:17, type:"chest", name:"CAJA LEGAL", icon:"📦", sub:"Saca una carta" },
+  { id:18, type:"prop", name:"RÍMAC", dist:"Rímac", price:"S/180", color:C.orange, art:"Art.1700 C.C.", pts:180,
+    q:"Tu contrato de 1 año vence y nadie dice nada. Sigues pagando. ¿Qué ocurre?",
+    opts:["Debes irte de inmediato","Se renueva por otro año automático","Se convierte en contrato de duración indeterminada","Necesitas firmar nuevo contrato obligatoriamente"], ans:2,
+    exp:"El Art. 1700 C.C. (continuación del arrendamiento / tácita reconducción): si sigues en posesión y el arrendador cobra la renta tras el vencimiento, el contrato pasa a ser de duración indeterminada." },
+  { id:19, type:"prop", name:"LINCE", dist:"Lince", price:"S/200", color:C.orange, art:"Art.1703 C.C.", pts:200,
+    q:"En contrato indeterminado, ¿con cuánto aviso puede pedirte salir el arrendador?",
+    opts:["Sin aviso, en cualquier momento","7 días","Con el aviso pactado o, en su defecto, según los usos (usualmente 30 días)","6 meses"], ans:2,
+    exp:"El Art. 1703 C.C.: en duración indeterminada cualquiera puede ponerle fin con el aviso pactado o, a falta de pacto, según los usos. En la práctica peruana se usa el aviso previo de 30 días para inmuebles." },
+  { id:20, type:"corner", name:"DESALOJO\n(CÁRCEL)", icon:"⚖️", sub:"Proceso de desalojo · Usa comodín", corner:"jail" },
+  { id:21, type:"prop", name:"SAN LUIS", dist:"San Luis", price:"S/220", color:C.red, art:"Art.1692 C.C.", pts:220,
+    q:"Quieres subarrendar un cuarto sin decirle al dueño. ¿Puedes?",
+    opts:["Sí, es tu hogar","No, sin autorización expresa del arrendador no puedes subarrendar","Sí si es menos de 6 meses","Solo si el dueño vive lejos"], ans:1,
+    exp:"El Art. 1692 C.C. prohíbe el subarrendamiento sin autorización expresa del arrendador. Hacerlo es causal de resolución (Art. 1697 inc. 7) y de desalojo." },
+  { id:22, type:"chance", name:"SUERTE\nLEGAL", icon:"❓", sub:"¡Carta de suerte!" },
+  { id:23, type:"prop", name:"LA VICTORIA", dist:"La Victoria", price:"S/220", color:C.red, art:"Art.1693 C.C.", pts:220,
+    q:"Subarriendas con permiso. Si el subarrendatario no paga, ¿quién responde ante el arrendador?",
+    opts:["El subarrendatario directamente","Tú como arrendatario principal","Ambos solidariamente","Nadie"], ans:1,
+    exp:"En el subarrendamiento autorizado, el arrendatario principal sigue siendo responsable ante el arrendador. La relación jurídica principal no cambia." },
+  { id:24, type:"prop", name:"ATE", dist:"Ate", price:"S/240", color:C.red, art:"Ley 30933 / D.Leg.1177", pts:240,
+    q:"Según la Ley 30933, ¿cuántos meses de impago + días permiten activar el desalojo express?",
+    opts:["1 mes exacto","Dos meses de renta más quince días","6 meses","Solo lo decide el juez"], ans:1,
+    exp:"La cláusula de allanamiento a futuro (Ley 30201 y Ley 30933) se activa por falta de pago de dos meses más quince días de renta, o por conclusión del contrato." },
+  { id:25, type:"rail", name:"JUZGADO\nDE PAZ", icon:"🚂", sub:"Etapa judicial\ndesalojo", pts:50 },
+  { id:26, type:"prop", name:"CHORRILLOS", dist:"Chorrillos", price:"S/260", color:C.yellow, art:"Art.1708 C.C.", pts:260,
+    q:"El arrendador vende el inmueble que alquilas. ¿Qué pasa con tu contrato?",
+    opts:["Termina automáticamente","Debe respetarse si el contrato está inscrito en SUNARP","Tienes derecho a quedarte para siempre","El nuevo dueño te echa sin aviso"], ans:1,
+    exp:"El Art. 1708 C.C.: si el bien se transfiere, el nuevo propietario debe respetar el arrendamiento si este fue inscrito en los Registros Públicos (SUNARP). De lo contrario puede darlo por concluido." },
+  { id:27, type:"prop", name:"BARRANCO", dist:"Barranco", price:"S/260", color:C.yellow, art:"Ley 32430 (2026)", pts:260,
+    q:"NUEVO 2026: Con la Ley 32430 (Arrendamiento Justo), ¿cuándo paga el propietario el impuesto a la renta?",
+    opts:["Siempre, aunque el inquilino no pague","Solo cuando percibe efectivamente el alquiler","Una vez al año fijo","Nunca paga impuesto"], ans:1,
+    exp:"La Ley 32430 (vigente desde el 1 de enero de 2026) cambió al criterio de lo percibido: el arrendador solo paga el 5% de renta cuando efectivamente cobra el alquiler, vía Formulario Virtual 1683. Ya no tributa por rentas impagas." },
+  { id:28, type:"util", name:"AGUA Y\nSANEAMIENTO", icon:"🚿", sub:"Servicio básico", pts:50 },
+  { id:29, type:"prop", name:"MIRAFLORES", dist:"Miraflores", price:"S/280", color:C.yellow, art:"Art.1681 C.C.", pts:280,
+    q:"¿Qué documento es clave pedir al inicio para protegerte al salir?",
+    opts:["Solo las llaves","Acta de entrega con inventario y fotos firmadas por ambos","Copia del DNI del dueño","Recibo de servicios"], ans:1,
+    exp:"El acta de entrega con inventario y fotos firmadas es tu principal protección. El Art. 1709 C.C. obliga a devolver el bien en el estado recibido, salvo deterioro normal." },
+  { id:30, type:"corner", name:"ESTACIONA-\nMIENTO", icon:"🅿️", sub:"Libre · Sin multa", corner:"park" },
+  { id:31, type:"prop", name:"SAN ISIDRO", dist:"San Isidro", price:"S/300", color:C.green, art:"Art.1709 C.C.", pts:300,
+    q:"Al devolver el depa, el dueño cobra por huecos donde colgaste cuadros. ¿Es válido?",
+    opts:["Sí, cualquier daño lo pagas tú","Si es desgaste normal del uso, no debe cobrarlo","Sí siempre que lo pruebe","No puede cobrar nada nunca"], ans:1,
+    exp:"El Art. 1709 C.C. distingue el deterioro por uso normal (a cargo del arrendador) de los daños que exceden el uso ordinario (a cargo del arrendatario). Pequeños huecos suelen ser desgaste normal." },
+  { id:32, type:"prop", name:"SURCO", dist:"Surco", price:"S/300", color:C.green, art:"Art.1697 C.C.", pts:300,
+    q:"Si el contrato se resuelve por culpa del arrendador, ¿hasta cuándo pagas renta?",
+    opts:["Hasta que te vayas físicamente","Desde la fecha del incumplimiento dejas de deberla","Solo cuando lo ordene el juez","Un mes más"], ans:1,
+    exp:"Si el contrato se resuelve por culpa del arrendador, dejas de estar obligado a pagar renta desde el incumplimiento, y puedes además reclamar daños y perjuicios." },
+  { id:33, type:"chest", name:"CAJA LEGAL", icon:"📦", sub:"Saca una carta" },
+  { id:34, type:"prop", name:"LA MOLINA", dist:"La Molina", price:"S/320", color:C.green, art:"Práctica de mercado", pts:320,
+    q:"¿Qué es la 'garantía' o depósito de seguridad en el mercado peruano?",
+    opts:["Un préstamo del arrendador","Dinero que entregas para cubrir posibles daños o impagos","Seguro obligatorio por ley","El pago del primer mes"], ans:1,
+    exp:"La garantía (usualmente 1-2 meses) cubre eventuales daños o impagos. El Código Civil no fija montos; se pacta libremente. Debe devolverse al final si no hubo daños más allá del uso normal." },
+  { id:35, type:"rail", name:"FONDO\nMIVIVIENDA", icon:"🚂", sub:"Registro RAV\narrendamiento", pts:50 },
+  { id:36, type:"prop", name:"SURQUILLO", dist:"Surquillo", price:"S/350", color:C.blue, art:"Art.1710 C.C.", pts:350,
+    q:"Tu arrendador fallece. ¿Qué pasa con tu contrato de arrendamiento?",
+    opts:["Termina automáticamente","Negocias con los herederos desde cero","Los herederos quedan obligados por el contrato vigente","El Estado toma el inmueble"], ans:2,
+    exp:"El arrendamiento no se extingue por la muerte del arrendador. Los herederos quedan obligados por las condiciones del contrato vigente hasta su vencimiento." },
+  { id:37, type:"prop", name:"SAN BORJA", dist:"San Borja", price:"S/350", color:C.blue, art:"Art.1672 C.C.", pts:350,
+    q:"¿Puede el arrendador subir la renta unilateralmente durante la vigencia del contrato?",
+    opts:["Sí, es su derecho","No, solo con acuerdo de ambas partes o al renovar","Sí con 30 días de aviso","Sí si la inflación supera el 5%"], ans:1,
+    exp:"Durante la vigencia del contrato el arrendador NO puede subir la renta unilateralmente. Cualquier cambio requiere acuerdo de ambas partes. La renta solo se revisa al renovar." },
+  { id:38, type:"tax", name:"LUJO\nFISCAL", icon:"💎", sub:"Impuesto de lujo", pts:-75 },
+  { id:39, type:"prop", name:"MIRAFLORES CENTRO", dist:"Miraflores Centro", price:"S/400", color:"#0E3A6B", art:"C.C. 1666–1712 + leyes 2026", pts:400,
+    q:"MAESTRO 2026: ¿Cuál de estos derechos NO le corresponde al arrendatario?",
+    opts:["Posesión pacífica durante el contrato","Modificar estructuralmente el bien sin permiso","Recibir el bien en buen estado","Que se respete el plazo pactado"], ans:1,
+    exp:"El arrendatario tiene derecho a posesión pacífica, recibir el bien en buen estado y que se respete el plazo. NO puede modificar estructuralmente el bien sin autorización (Art. 1682 C.C.)." },
+];
+
+// Banco de preguntas para DEFENDER la propiedad (al volver a caer en ella)
+const DEFEND_CARDS = [
+  { q:"DEFENSA: Según el Art. 1697 C.C., ¿cuál es una causal de resolución del contrato de arrendamiento?",
+    opts:["Que el inquilino pinte una pared","La falta de pago de la renta","Que el inquilino reciba visitas","Que el contrato dure más de un año"], ans:1,
+    exp:"El Art. 1697 C.C. enumera las causales de resolución, entre ellas el incumplimiento del pago de la renta." },
+  { q:"DEFENSA: ¿Qué artículo del C.P.C. regula el proceso de desalojo en Perú?",
+    opts:["Art. 585 C.P.C.","Art. 1666 C.C.","Art. 200 C.P.","Art. 57 LIR"], ans:0,
+    exp:"El Art. 585 del Código Procesal Civil regula el desalojo: mediante esta pretensión se exige la restitución del uso del bien." },
+  { q:"DEFENSA 2026: ¿Quién paga el Impuesto a la Renta del alquiler según la Ley 32430?",
+    opts:["El arrendatario","El arrendador, solo cuando percibe el pago","Ambos por igual","El Fondo Mivivienda"], ans:1,
+    exp:"Con la Ley 32430 (Arrendamiento Justo, 2026) el arrendador tributa solo cuando percibe efectivamente la renta, no por lo devengado." },
+  { q:"DEFENSA: ¿El arrendatario puede retener el bien si el arrendador le debe mejoras necesarias?",
+    opts:["No, debe devolverlo siempre de inmediato","Sí, el C.C. reconoce el derecho de retención por mejoras necesarias","Solo si lo autoriza la municipalidad","Nunca, eso es delito"], ans:1,
+    exp:"El Código Civil reconoce que el arrendatario puede tener derecho al reembolso de mejoras necesarias y, en ciertos casos, al derecho de retención hasta su pago." },
+  { q:"DEFENSA: ¿Qué se necesita para activar el desalojo express de la Ley 30933?",
+    opts:["Solo un mensaje de WhatsApp al inquilino","Cláusula de allanamiento a futuro y firmas legalizadas","Una denuncia policial","El pago de una multa a SUNAT"], ans:1,
+    exp:"El desalojo express requiere la cláusula de allanamiento a futuro, firmas legalizadas ante notario e inscripción en el RAV del Fondo Mivivienda." },
+  { q:"DEFENSA: La tácita reconducción (Art. 1700 C.C.) convierte el contrato vencido en uno de…",
+    opts:["Plazo fijo de 2 años","Duración indeterminada","Compraventa","Comodato gratuito"], ans:1,
+    exp:"El Art. 1700 C.C.: si el inquilino permanece y el arrendador sigue cobrando tras el vencimiento, el contrato pasa a ser de duración indeterminada." },
+  { q:"DEFENSA: ¿El subarrendamiento sin autorización del arrendador es causal de qué?",
+    opts:["Premio al inquilino","Resolución del contrato","Renovación automática","Reducción de renta"], ans:1,
+    exp:"El Art. 1692 C.C. exige autorización expresa para subarrendar; hacerlo sin permiso es causal de resolución del contrato." },
+];
+
+const CHEST_CARDS = [
+  { text:"Inscribiste tu contrato en el RAV de Mivivienda. Protección total ante venta.", pts:200, icon:"📋" },
+  { text:"Pagaste puntual 12 meses. ¡Excelente historial como arrendatario!", pts:200, icon:"⭐" },
+  { text:"El juzgado de paz falló a tu favor en el desalojo impropio.", pts:300, icon:"⚖️" },
+  { text:"INDECOPI sancionó al arrendador por cláusulas abusivas (Ley 29571).", pts:200, icon:"🛡️" },
+  { text:"Aprovechaste la Ley 32430: el dueño tributa solo lo percibido. Acuerdo justo.", pts:150, icon:"💰" },
+];
+
+const CHANCE_CARDS = [
+  { text:"¡Subarrendaste sin permiso! Causal de resolución. Multa.", pts:-150, icon:"😬" },
+  { text:"Te devolvieron la garantía completa por buen estado del inmueble.", pts:200, icon:"💰" },
+  { text:"Te atrasaste 2 meses + 15 días: el dueño activa desalojo express. ¡Cuidado!", pts:-120, icon:"🚪" },
+  { text:"Renovaste con mejor precio. ¡Negociación exitosa!", pts:250, icon:"🤝" },
+  { text:"Olvidaste avisar tu salida con 30 días. Pagas un mes extra.", pts:-100, icon:"📅" },
+];
+
+const JAIL_CARDS = [
+  { q:"COMODÍN: ¿Qué ley regula el desalojo express con intervención notarial en Perú?",
+    opts:["Ley 29571","Ley 30933","Ley 32430","Ley 27444"], ans:1,
+    exp:"La Ley 30933 regula el procedimiento especial de desalojo con intervención notarial, permitiendo recuperar el inmueble en aproximadamente 15 a 51 días." },
+  { q:"COMODÍN: Según el Art. 585 del C.P.C., ¿qué se exige mediante el proceso de desalojo?",
+    opts:["El pago de daños","La restitución del uso del bien","La nulidad del contrato","El embargo del inquilino"], ans:1,
+    exp:"El Art. 585 del Código Procesal Civil regula el desalojo: mediante esta pretensión se exige la restitución del uso del bien al que tiene derecho a recuperarlo." },
+  { q:"COMODÍN 2026: ¿En qué registro debe inscribirse el contrato para el desalojo express?",
+    opts:["RENIEC","RAV del Fondo Mivivienda","Registro de la SBS","Registro de SUNAT"], ans:1,
+    exp:"El contrato debe inscribirse en el Registro Administrativo de Arrendamiento para Vivienda (RAV) del Fondo Mivivienda, junto con la cláusula de allanamiento a futuro." },
+  { q:"COMODÍN: ¿Qué artículo del C.P.C. permite demandar el desalojo antes del vencimiento por falta de pago?",
+    opts:["Art. 594 C.P.C. (modificado por Ley 30201)","Art. 100 C.P.C.","Art. 1666 C.C.","Art. 200 C.P."], ans:0,
+    exp:"La Ley 30201 modificó el Art. 594 del C.P.C., posibilitando demandar el desalojo antes del vencimiento del plazo por conclusión del contrato o falta de pago." },
+  { q:"COMODÍN: ¿Cuánto puede demorar un desalojo judicial tradicional con apelación en Perú?",
+    opts:["15 días","1 mes","Entre 2 y 4 años","Una semana"], ans:2,
+    exp:"El desalojo judicial tradicional puede tomar entre 2 y 4 años cuando hay apelación. Por eso se crearon los procesos express (Ley 30933) que duran de 15 a 51 días." },
+];
+
+let playerName = "Jugador", playerToken = "🎩";
+let playerPos = 0, playerScore = START_SCORE, streak = 0, maxStreak = 0;
+let ownedProps = [];
+let inJail = false, canRoll = true, gameOver = false;
+let selectedToken = null;
+let mat = [];
+
+function selectToken(el) {
+  document.querySelectorAll(".ns-token").forEach(t => t.classList.remove("sel"));
+  el.classList.add("sel");
+  selectedToken = el.dataset.tok;
+}
+
+function startBoard() {
+  const nameVal = document.getElementById("player-name-input").value.trim();
+  if (!nameVal) { showToast("⚠️ Ingresa tu nombre"); return; }
+  if (!selectedToken) { showToast("⚠️ Elige una ficha"); return; }
+  playerName = nameVal; playerToken = selectedToken;
+  document.getElementById("name-screen").style.display = "none";
+  document.getElementById("board-screen").style.display = "block";
+  document.getElementById("hud-name").textContent = playerName;
+  document.getElementById("hud-token").textContent = playerToken;
+  buildBoard(); updateHUD(); updateStatus();
+}
+
+function buildBoard() {
+  const grid = document.getElementById("board-grid");
+  grid.innerHTML = "";
+  mat = Array(11).fill(null).map(() => Array(11).fill(null));
+  mat[10][10] = CELLS[0]; mat[10][0] = CELLS[10]; mat[0][0] = CELLS[20]; mat[0][10] = CELLS[30];
+  for (let i=1;i<=9;i++) mat[10][10-i] = CELLS[i];
+  for (let i=1;i<=9;i++) mat[10-i][0] = CELLS[10+i];
+  for (let i=1;i<=9;i++) mat[0][i] = CELLS[20+i];
+  for (let i=1;i<=9;i++) mat[i][10] = CELLS[30+i];
+
+  for (let row=0; row<11; row++) {
+    for (let col=0; col<11; col++) {
+      if ((row===0&&col===0)||(row===0&&col===10)||(row===10&&col===0)||(row===10&&col===10)) {
+        grid.appendChild(makeCornerCell(mat[row][col])); continue;
+      }
+      if (row>0&&row<10&&col>0&&col<10) {
+        if (row===1&&col===1) {
+          const c = document.createElement("div");
+          c.className = "board-center";
+          c.innerHTML = `<div class="center-logo-box"><div class="center-logo">ArrendaLex</div><div class="center-sub">🇵🇪 Código Civil + Leyes 2026</div></div>
+            <div class="center-art">🏛️</div>
+            <div class="center-tagline">C.C. Arts. 1666–1712 · C.P.C. Art. 585/594<br>Ley 32430 · Ley 30933 · RAV Mivivienda</div>
+            <div class="dice-row"><div class="die" id="die1">⚀</div><div class="die" id="die2">⚁</div></div>
+            <button class="roll-btn" id="roll-btn" onclick="rollDice()">🎲 Lanzar dados</button>
+            <div style="font-size:7px;color:#555;margin-top:2px;" id="dice-msg">¡Tu turno, ${playerName}!</div>`;
+          grid.appendChild(c);
+        }
+        continue;
+      }
+      const cell = mat[row][col];
+      if (cell) grid.appendChild(makeBoardCell(cell, row, col));
+    }
+  }
+  updateTokenOnBoard();
+}
+
+function makeBoardCell(cell, row, col) {
+  const el = document.createElement("div");
+  el.className = "cell";
+  el.id = "cell-" + cell.id;
+  if (ownedProps.includes(cell.id)) el.classList.add("owned");
+  el.onclick = () => { if(canRoll && !gameOver) peekCell(cell); };
+  let barClass = "color-bar";
+  if (row===0) barClass = "bar-bottom";
+  if (col===0) barClass = "bar-right";
+  if (col===10) barClass = "bar-left";
+
+  if (cell.type==="prop") {
+    el.innerHTML = `<div class="${barClass}" style="background:${cell.color}"></div><div class="cell-name">${cell.name}</div><div class="cell-price">${cell.price}</div>`;
+    if (row===10) el.style.paddingTop = "15px";
+    else if (row===0) el.style.paddingBottom = "15px";
+    else if (col===0) el.style.paddingRight = "15px";
+    else if (col===10) el.style.paddingLeft = "15px";
+  } else if (cell.type==="chest") {
+    el.innerHTML = `<div class="cell-icon">📦</div><div class="cell-name">CAJA LEGAL</div>`;
+  } else if (cell.type==="chance") {
+    el.innerHTML = `<div class="cell-icon" style="color:#c0392b;font-size:18px;">❓</div><div class="cell-name" style="color:#c0392b;">SUERTE</div>`;
+  } else if (cell.type==="tax") {
+    el.innerHTML = `<div class="cell-icon">${cell.icon}</div><div class="cell-tax">${cell.name}</div><div class="cell-tax-val">${cell.sub}</div>`;
+  } else if (cell.type==="rail") {
+    el.innerHTML = `<div class="cell-icon">${cell.icon}</div><div class="cell-name">${cell.name}</div><div class="cell-price">${cell.sub}</div>`;
+  } else if (cell.type==="util") {
+    el.innerHTML = `<div class="cell-icon">${cell.icon}</div><div class="cell-name">${cell.name}</div><div class="cell-price">${cell.sub}</div>`;
+  }
+  if (col===0 && row>0 && row<10) { el.style.writingMode="vertical-rl"; el.style.transform="rotate(180deg)"; el.style.fontSize="8px"; }
+  if (col===10 && row>0 && row<10) { el.style.writingMode="vertical-lr"; el.style.fontSize="8px"; }
+  return el;
+}
+
+function makeCornerCell(cell) {
+  const el = document.createElement("div");
+  el.className = "cell corner";
+  el.id = "cell-" + cell.id;
+  el.onclick = () => { if(canRoll && !gameOver) peekCell(cell); };
+  let extra = cell.corner==="go" ? '<div class="go-arrow">← GO</div>' : '';
+  el.innerHTML = `<div class="corner-content"><div class="corner-icon">${cell.icon}</div><div class="corner-big">${cell.name}</div>${extra}<div class="cell-sub" style="font-size:4.5px;">${cell.sub}</div></div>`;
+  return el;
+}
+
+function rollDice() {
+  if (!canRoll || gameOver) return;
+  if (inJail) { openJailCard(); return; }
+  const d1 = Math.floor(Math.random()*6)+1, d2 = Math.floor(Math.random()*6)+1;
+  document.getElementById("die1").textContent = DICE_FACES[d1-1];
+  document.getElementById("die2").textContent = DICE_FACES[d2-1];
+  const total = d1+d2;
+  document.getElementById("dice-msg").textContent = `Sacaste ${total} · avanzas ${total}`;
+  const oldPos = playerPos;
+  playerPos = (playerPos + total) % 40;
+  if (playerPos < oldPos) {
+    let rent = 0;
+    ownedProps.forEach(id => { rent += CELLS[id].pts; });
+    playerScore += 200 + rent;
+    if (rent > 0) showToast("🚀 ¡Pasaste por GO! +S/200 + S/" + rent + " de renta de tus propiedades");
+    else showToast("🚀 ¡Pasaste por GO/SALIDA! +S/200");
+  }
+  updateTokenOnBoard(); updateHUD(); updateStatus();
+  const cell = CELLS[playerPos];
+  setTimeout(() => openCell(cell), 450);
+}
+
+function updateTokenOnBoard() {
+  document.querySelectorAll(".player-token").forEach(e => e.remove());
+  const cellEl = document.getElementById("cell-" + playerPos);
+  if (cellEl) {
+    const tok = document.createElement("div");
+    tok.className = "player-token";
+    tok.textContent = playerToken;
+    cellEl.appendChild(tok);
+  }
+  document.getElementById("hud-pos").textContent = playerPos === 0 ? "GO" : playerPos;
+}
+
+function updateHUD() {
+  document.getElementById("hud-score").textContent = playerScore;
+  document.getElementById("hud-props").textContent = ownedProps.length;
+  document.getElementById("hud-streak").innerHTML = streak + ' <span class="streak-flames">' + (streak>=3?"🔥":streak>=1?"✨":"") + '</span>';
+  document.getElementById("hud-pos").textContent = playerPos === 0 ? "GO" : playerPos;
+  renderProps();
+}
+
+function updateStatus() {
+  if (gameOver) return;
+  const banner = document.getElementById("status-banner");
+  const total = CELLS.filter(c=>c.type==="prop").length;
+  banner.className = "status-banner";
+  const margin = playerScore - LOSE_THRESHOLD;
+  if (playerScore < 1150) {
+    banner.classList.add("status-danger");
+    banner.innerHTML = `⚠️ ¡PELIGRO! ${playerScore} pts · Si bajas de ${LOSE_THRESHOLD} pierdes el juego (margen: ${margin} pts)`;
+  } else if (playerScore >= 2200 || ownedProps.length >= 8) {
+    banner.classList.add("status-win");
+    banner.innerHTML = `🏆 ¡VAS GANANDO! ${playerScore} pts · ${ownedProps.length}/${total} distritos · ¡Eres experto!`;
+  } else if (playerScore >= 1700 || ownedProps.length >= 4) {
+    banner.classList.add("status-win");
+    banner.innerHTML = `📈 ¡Buen avance! ${playerScore} pts · ${ownedProps.length}/${total} distritos · Sigue conquistando Lima`;
+  } else {
+    banner.classList.add("status-neutral");
+    banner.innerHTML = `⚖️ En juego · ${playerScore} pts · ${ownedProps.length}/${total} distritos · Mantente sobre ${LOSE_THRESHOLD}`;
+  }
+}
+
+function renderProps() {
+  const list = document.getElementById("props-list");
+  const total = CELLS.filter(c=>c.type==="prop").length;
+  document.getElementById("props-count-lbl").textContent = ownedProps.length + " de " + total + " distritos";
+  if (ownedProps.length === 0) {
+    list.innerHTML = '<span class="props-empty">Aún no has ganado propiedades. Responde bien las preguntas para conquistarlas.</span>';
+    return;
+  }
+  list.innerHTML = "";
+  ownedProps.forEach(id => {
+    const c = CELLS[id];
+    const chip = document.createElement("div");
+    chip.className = "prop-chip";
+    chip.style.borderColor = c.color;
+    chip.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${c.color};display:inline-block;"></span>${c.dist} · ${c.price}`;
+    list.appendChild(chip);
+  });
+}
+
+const catMeta = {
+  prop:{label:"🏠 Propiedad Legal",bg:"rgba(201,168,76,0.2)",color:"#f0d080",bc:"rgba(201,168,76,0.4)"},
+  chest:{label:"📦 Caja Legal",bg:"rgba(74,144,217,0.2)",color:"#7BB3E8",bc:"rgba(74,144,217,0.4)"},
+  chance:{label:"❓ Suerte Legal",bg:"rgba(230,126,34,0.2)",color:"#F0A96C",bc:"rgba(230,126,34,0.4)"},
+  tax:{label:"💸 Impuesto",bg:"rgba(229,57,53,0.2)",color:"#EF9A9A",bc:"rgba(229,57,53,0.4)"},
+  rail:{label:"🚂 Trámite Registral",bg:"rgba(155,89,182,0.2)",color:"#C39BD3",bc:"rgba(155,89,182,0.4)"},
+  util:{label:"⚡ Servicio Básico",bg:"rgba(76,175,80,0.2)",color:"#A5D6A7",bc:"rgba(76,175,80,0.4)"},
+  corner:{label:"📍 Esquina",bg:"rgba(136,136,136,0.2)",color:"#aaa",bc:"rgba(136,136,136,0.3)"}
+};
+
+function peekCell(cell) {
+  if (gameOver) return;
+  const meta = catMeta[cell.type] || catMeta.corner;
+  document.getElementById("qm-badge-wrap").innerHTML = `<span class="qm-cat" style="background:${meta.bg};color:${meta.color};border:0.5px solid ${meta.bc};">${meta.label} · Vista previa</span>`;
+  document.getElementById("qm-prop").textContent = cell.type==="prop" ? (cell.name + " · " + cell.dist) : cell.name;
+  document.getElementById("qm-opts").innerHTML = "";
+  document.getElementById("qm-feedback").className = "qm-feedback";
+
+  if (cell.type==="prop") {
+    const owned = ownedProps.includes(cell.id);
+    document.getElementById("qm-price").textContent = owned
+      ? "Ya es tuya · si vuelves a caer aquí deberás defenderla con una pregunta"
+      : "Precio: " + cell.price + " · +" + cell.pts + " pts si aciertas · si fallas -" + Math.max(100, cell.pts) + " pts";
+    document.getElementById("qm-text").textContent = owned
+      ? "🏠 Esta propiedad ya está en tu poder. Si caes nuevamente aquí, deberás responder una pregunta sobre el Código Civil/Procesal peruano 2026 para conservarla."
+      : "🔒 Esta casilla guarda una pregunta sobre las leyes de arrendamiento peruanas (Código Civil y Código Procesal Civil 2026). La pregunta y sus opciones solo se revelan cuando caes aquí con los dados. ¡Sin trampas!";
+    document.getElementById("qm-art").textContent = "📖 Tema: " + cell.art;
+  } else if (cell.type==="chest") {
+    document.getElementById("qm-price").textContent = "Carta sorpresa positiva";
+    document.getElementById("qm-text").textContent = "📦 Caja Legal: al caer aquí sacas una carta que suele darte puntos por buenas prácticas legales (inscribir en el RAV, buen historial, etc.).";
+    document.getElementById("qm-art").textContent = "📖 Arrendamiento Perú 2026";
+  } else if (cell.type==="chance") {
+    document.getElementById("qm-price").textContent = "Carta de azar (puede sumar o restar)";
+    document.getElementById("qm-text").textContent = "❓ Suerte Legal: al caer aquí sacas una carta de azar; puede beneficiarte o penalizarte según la situación legal que te toque.";
+    document.getElementById("qm-art").textContent = "📖 Arrendamiento Perú 2026";
+  } else if (cell.type==="tax") {
+    const loss = Math.abs(cell.pts||100);
+    document.getElementById("qm-price").textContent = "-" + loss + " puntos al caer aquí";
+    document.getElementById("qm-text").textContent = cell.icon + " " + cell.name.replace("\n"," ") + ": al caer aquí pagas el impuesto correspondiente.";
+    document.getElementById("qm-art").textContent = "📖 Ley 32430 · SUNAT";
+  } else if (cell.type==="rail") {
+    const gain = cell.pts||50;
+    document.getElementById("qm-price").textContent = "+" + gain + " puntos al caer aquí";
+    document.getElementById("qm-text").textContent = cell.icon + " " + cell.name.replace("\n"," ") + ": trámite registral que te otorga puntos.";
+    document.getElementById("qm-art").textContent = "📖 Ley 30933 · RAV Mivivienda";
+  } else if (cell.type==="util") {
+    const gain = cell.pts||50;
+    document.getElementById("qm-price").textContent = "+" + gain + " puntos al caer aquí";
+    document.getElementById("qm-text").textContent = cell.icon + " " + cell.name.replace("\n"," ") + ": servicio básico que te otorga puntos.";
+    document.getElementById("qm-art").textContent = "📖 Art. 1681 C.C.";
+  } else {
+    document.getElementById("qm-price").textContent = cell.sub;
+    if (cell.corner==="go") document.getElementById("qm-text").textContent = "🚀 SALIDA (GO): punto de inicio. Al pasar por aquí ganas S/200 + la renta de tus propiedades.";
+    else if (cell.corner==="jail") document.getElementById("qm-text").textContent = "⚖️ DESALOJO: si caes aquí quedas retenido y deberás responder una carta comodín legal para salir.";
+    else document.getElementById("qm-text").textContent = cell.icon + " Casilla libre: " + cell.name.replace("\n"," ") + ". Sin penalización.";
+    document.getElementById("qm-art").textContent = "📍 Casilla de esquina";
+  }
+  document.getElementById("qm-close").classList.add("show");
+  document.getElementById("q-overlay").classList.add("show");
+}
+
+function openCell(cell) {
+  if (gameOver) return;
+  const meta = catMeta[cell.type] || catMeta.corner;
+  document.getElementById("qm-badge-wrap").innerHTML = `<span class="qm-cat" style="background:${meta.bg};color:${meta.color};border:0.5px solid ${meta.bc};">${meta.label}</span>`;
+  document.getElementById("qm-prop").textContent = cell.type==="prop" ? (cell.name + " · " + cell.dist) : cell.name;
+  document.getElementById("qm-feedback").className = "qm-feedback";
+  document.getElementById("qm-close").className = "qm-close";
+  canRoll = false;
+
+  if (cell.type==="prop") {
+    if (ownedProps.includes(cell.id)) {
+      // DEFENDER la propiedad con otra pregunta aleatoria
+      openDefendCard(cell);
+      return;
+    } else {
+      document.getElementById("qm-price").textContent = "Precio: " + cell.price + " · +" + cell.pts + " pts si aciertas · si fallas -" + Math.max(100, cell.pts) + " pts";
+      document.getElementById("qm-text").textContent = cell.q;
+      document.getElementById("qm-art").textContent = "📖 " + cell.art;
+      const optsEl = document.getElementById("qm-opts");
+      optsEl.innerHTML = "";
+      ["A","B","C","D"].forEach((L,i) => {
+        const btn = document.createElement("button");
+        btn.className = "qm-opt";
+        btn.innerHTML = `<span class="qm-letter">${L}</span><span>${cell.opts[i]}</span>`;
+        btn.onclick = () => answerProp(i, cell, btn, optsEl);
+        optsEl.appendChild(btn);
+      });
+    }
+  } else if (cell.type==="chest") {
+    showCardResult("📦 Caja Legal", CHEST_CARDS[Math.floor(Math.random()*CHEST_CARDS.length)], cell);
+  } else if (cell.type==="chance") {
+    showCardResult("❓ Suerte Legal", CHANCE_CARDS[Math.floor(Math.random()*CHANCE_CARDS.length)], cell);
+  } else if (cell.type==="tax") {
+    const loss = Math.abs(cell.pts||100);
+    document.getElementById("qm-price").textContent = "-" + loss + " puntos";
+    document.getElementById("qm-text").textContent = "Impuesto a la renta. Con la Ley 32430 (Arrendamiento Justo, vigente desde enero 2026), el propietario paga 5% solo sobre lo que efectivamente cobra, vía Formulario Virtual 1683.";
+    document.getElementById("qm-art").textContent = "📖 Ley 32430 · SUNAT · Renta 1ra categoría";
+    document.getElementById("qm-opts").innerHTML = "";
+    playerScore -= loss; streak = 0; updateHUD(); updateStatus();
+    showFeedback("no", "💸 Pagaste S/" + loss + " de impuesto");
+    document.getElementById("qm-close").classList.add("show");
+    checkLose();
+  } else if (cell.type==="rail") {
+    const gain = cell.pts||50;
+    document.getElementById("qm-price").textContent = "+" + gain + " puntos";
+    document.getElementById("qm-text").textContent = "Trámite registral. Inscribir tu contrato en el RAV de Mivivienda y legalizar firmas ante notario es clave para acceder al desalojo express (Ley 30933) y proteger tu posición.";
+    document.getElementById("qm-art").textContent = "📖 Ley 30933 · RAV Fondo Mivivienda";
+    document.getElementById("qm-opts").innerHTML = "";
+    playerScore += gain; updateHUD(); updateStatus();
+    showFeedback("ok", "✅ +" + gain + " puntos por buen trámite registral");
+    document.getElementById("qm-close").classList.add("show");
+  } else if (cell.type==="util") {
+    const gain = cell.pts||50;
+    document.getElementById("qm-price").textContent = "+" + gain + " puntos";
+    document.getElementById("qm-text").textContent = "Servicios básicos: deben pactarse en el contrato (quién paga agua, luz, gas). El arrendador NO puede cortarlos para forzar tu salida; eso es ilegal.";
+    document.getElementById("qm-art").textContent = "📖 Art. 1681 C.C. · Servicios básicos";
+    document.getElementById("qm-opts").innerHTML = "";
+    playerScore += gain; updateHUD(); updateStatus();
+    showFeedback("ok", "✅ +" + gain + " puntos");
+    document.getElementById("qm-close").classList.add("show");
+  } else {
+    document.getElementById("qm-opts").innerHTML = "";
+    document.getElementById("qm-price").textContent = cell.sub;
+    if (cell.corner==="go") {
+      document.getElementById("qm-text").textContent = "🚀 SALIDA (GO). Es el punto de inicio del tablero. Cada vez que pasas por aquí cobras S/200, como en el Monopoly clásico.";
+      document.getElementById("qm-art").textContent = "📍 Punto de inicio · Casilla 0";
+      playerScore += 200; updateHUD(); updateStatus();
+      showFeedback("ok", "🚀 ¡Estás en GO! +S/200");
+    } else if (cell.corner==="jail") {
+      document.getElementById("qm-text").textContent = "⚖️ ¡Caíste en proceso de DESALOJO! (la 'cárcel' del juego). Para liberarte y seguir avanzando debes responder correctamente una pregunta COMODÍN sobre el desalojo en Perú. En tu próximo turno saca tu carta comodín.";
+      document.getElementById("qm-art").textContent = "📖 Ley 30933 · Art. 585 C.P.C.";
+      inJail = true;
+      document.getElementById("roll-btn").textContent = "🃏 Usar carta comodín";
+      showFeedback("no", "⚖️ Estás en desalojo. Usa tu comodín legal para salir.");
+    } else {
+      document.getElementById("qm-text").textContent = cell.icon + " Casilla libre: " + cell.name + ". Sin penalización, descansa aquí.";
+      document.getElementById("qm-art").textContent = "📍 Casilla de esquina";
+      showFeedback("ok", "✅ Casilla libre, sin penalización");
+    }
+    document.getElementById("qm-close").classList.add("show");
+  }
+  document.getElementById("q-overlay").classList.add("show");
+}
+
+function openDefendCard(cell) {
+  const card = DEFEND_CARDS[Math.floor(Math.random()*DEFEND_CARDS.length)];
+  document.getElementById("qm-badge-wrap").innerHTML = `<span class="qm-defendbadge">🛡️ DEFIENDE TU PROPIEDAD</span>`;
+  document.getElementById("qm-prop").textContent = "Volviste a " + cell.dist;
+  document.getElementById("qm-price").textContent = "Responde bien para CONSERVARLA · si fallas pierdes el distrito y -" + (cell.pts*2) + " pts (doble del valor)";
+  document.getElementById("qm-text").textContent = card.q;
+  document.getElementById("qm-art").textContent = "📖 Código Civil + Código Procesal Civil 2026";
+  const optsEl = document.getElementById("qm-opts");
+  optsEl.innerHTML = "";
+  ["A","B","C","D"].forEach((L,i) => {
+    const btn = document.createElement("button");
+    btn.className = "qm-opt";
+    btn.innerHTML = `<span class="qm-letter">${L}</span><span>${card.opts[i]}</span>`;
+    btn.onclick = () => answerDefend(i, cell, card, btn, optsEl);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById("q-overlay").classList.add("show");
+}
+
+function answerDefend(idx, cell, card, btn, optsEl) {
+  optsEl.querySelectorAll(".qm-opt").forEach(b => b.disabled = true);
+  const ok = idx === card.ans;
+  optsEl.querySelectorAll(".qm-opt")[card.ans].classList.add("correct");
+  if (!ok) btn.classList.add("wrong");
+  if (ok) {
+    playerScore += 50;
+    showFeedback("ok", "🛡️ ¡Defendida! +50 pts. Conservas " + cell.dist + ".\n\n" + card.exp);
+  } else {
+    ownedProps = ownedProps.filter(id => id !== cell.id);
+    const penalty = cell.pts * 2;
+    playerScore -= penalty;
+    const cellEl = document.getElementById("cell-"+cell.id);
+    if (cellEl) cellEl.classList.remove("owned");
+    streak = 0;
+    showFeedback("no", "❌ Perdiste " + cell.dist + " y -" + penalty + " pts (el doble del valor del distrito).\n\n" + card.exp);
+  }
+  updateHUD(); updateStatus();
+  document.getElementById("qm-close").classList.add("show");
+  checkLose();
+}
+
+function showCardResult(title, card, cell) {
+  document.getElementById("qm-price").textContent = card.pts>0 ? "+"+card.pts+" puntos" : card.pts+" puntos";
+  document.getElementById("qm-text").textContent = card.icon + " " + card.text;
+  document.getElementById("qm-art").textContent = "📖 " + title + " · Arrendamiento Perú 2026";
+  document.getElementById("qm-opts").innerHTML = "";
+  playerScore += card.pts;
+  if (card.pts < 0) streak = 0;
+  updateHUD(); updateStatus();
+  showFeedback(card.pts>0?"ok":"no", (card.pts>0?"✅ +":"❌ ") + Math.abs(card.pts) + " puntos");
+  document.getElementById("qm-close").classList.add("show");
+  checkLose();
+}
+
+function openJailCard() {
+  const card = JAIL_CARDS[Math.floor(Math.random()*JAIL_CARDS.length)];
+  document.getElementById("qm-badge-wrap").innerHTML = `<span class="qm-jailbadge">🃏 CARTA COMODÍN · Sal del desalojo</span>`;
+  document.getElementById("qm-prop").textContent = "Pregunta comodín legal";
+  document.getElementById("qm-price").textContent = "Responde bien para salir del desalojo · +100 pts";
+  document.getElementById("qm-text").textContent = card.q;
+  document.getElementById("qm-art").textContent = "📖 Código Procesal Civil + Ley 30933 (2026)";
+  document.getElementById("qm-feedback").className = "qm-feedback";
+  document.getElementById("qm-close").className = "qm-close";
+  const optsEl = document.getElementById("qm-opts");
+  optsEl.innerHTML = "";
+  ["A","B","C","D"].forEach((L,i) => {
+    const btn = document.createElement("button");
+    btn.className = "qm-opt";
+    btn.innerHTML = `<span class="qm-letter">${L}</span><span>${card.opts[i]}</span>`;
+    btn.onclick = () => answerJail(i, card, btn, optsEl);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById("q-overlay").classList.add("show");
+}
+
+function answerJail(idx, card, btn, optsEl) {
+  optsEl.querySelectorAll(".qm-opt").forEach(b => b.disabled = true);
+  const ok = idx === card.ans;
+  optsEl.querySelectorAll(".qm-opt")[card.ans].classList.add("correct");
+  if (!ok) btn.classList.add("wrong");
+  if (ok) {
+    inJail = false; playerScore += 100;
+    document.getElementById("roll-btn").textContent = "🎲 Lanzar dados";
+    showFeedback("ok", "🃏 ¡Correcto! +100 pts. Saliste del desalojo, ya puedes lanzar los dados.\n\n" + card.exp);
+  } else {
+    playerScore -= 100;
+    showFeedback("no", "❌ Incorrecto. -100 pts. Sigues en desalojo, intenta con otro comodín en tu próximo turno.\n\n" + card.exp);
+  }
+  updateHUD(); updateStatus();
+  document.getElementById("qm-close").classList.add("show");
+  checkLose();
+}
+
+function answerProp(idx, cell, btn, optsEl) {
+  optsEl.querySelectorAll(".qm-opt").forEach(b => b.disabled = true);
+  const ok = idx === cell.ans;
+  optsEl.querySelectorAll(".qm-opt")[cell.ans].classList.add("correct");
+  if (!ok) btn.classList.add("wrong");
+  if (ok) {
+    playerScore += cell.pts;
+    ownedProps.push(cell.id);
+    streak++; if (streak > maxStreak) maxStreak = streak;
+    const cellEl = document.getElementById("cell-"+cell.id);
+    if (cellEl) cellEl.classList.add("owned");
+    let bonus = "";
+    if (streak >= 3) { playerScore += 50; bonus = "\n🔥 ¡Racha de " + streak + "! Bonus +50 pts."; }
+    showFeedback("ok", "✅ ¡Correcto! +" + cell.pts + " pts · Ganaste " + cell.dist + bonus + "\n\n" + cell.exp);
+  } else {
+    const penalty = Math.max(100, cell.pts);
+    playerScore -= penalty; streak = 0;
+    showFeedback("no", "❌ Incorrecto. -" + penalty + " pts · No ganaste el distrito. Racha reiniciada.\n\n" + cell.exp);
+  }
+  updateHUD(); updateStatus();
+  document.getElementById("qm-close").classList.add("show");
+  checkLose();
+}
+
+function checkLose() {
+  if (playerScore < LOSE_THRESHOLD && !gameOver) {
+    gameOver = true;
+    setTimeout(showGameOver, 600);
+  }
+}
+
+function showGameOver() {
+  document.getElementById("q-overlay").classList.remove("show");
+  const total = CELLS.filter(c=>c.type==="prop").length;
+  document.getElementById("end-icon").textContent = "💸";
+  document.getElementById("end-title").textContent = "¡Juego terminado!";
+  document.getElementById("end-title").style.color = "#ef9a9a";
+  document.getElementById("end-rank-wrap").innerHTML = `<span class="end-rank" style="border-color:#e53935;color:#ef9a9a;">🚪 Desalojado por bajo puntaje</span>`;
+  document.getElementById("end-score").textContent = playerScore + " pts";
+  document.getElementById("end-msg").textContent = `${playerName}, tu puntaje bajó de ${LOSE_THRESHOLD} puntos y perdiste el juego. En el arrendamiento real, no conocer tus derechos también tiene un costo. ¡Estudia los artículos y vuelve a intentarlo!`;
+  document.getElementById("end-stats-row").innerHTML =
+    `<div class="end-stat-box"><div class="end-stat-v">${ownedProps.length}/${total}</div><div class="end-stat-l">Distritos</div></div>
+     <div class="end-stat-box"><div class="end-stat-v">${maxStreak}</div><div class="end-stat-l">Mejor racha</div></div>
+     <div class="end-stat-box"><div class="end-stat-v">${playerScore}</div><div class="end-stat-l">Puntaje final</div></div>`;
+  document.getElementById("end-overlay").classList.add("show");
+}
+
+function showFeedback(type, text) {
+  const fb = document.getElementById("qm-feedback");
+  fb.className = "qm-feedback show " + type;
+  fb.textContent = text;
+}
+
+function closeQuestion() {
+  document.getElementById("q-overlay").classList.remove("show");
+  if (gameOver) return;
+  canRoll = true;
+  const msg = inJail ? "⚖️ En desalojo · usa comodín" : "¡Tu turno, " + playerName + "! 🎲";
+  const dm = document.getElementById("dice-msg");
+  if (dm) dm.textContent = msg;
+}
+
+// ----- SALIR DEL JUEGO -----
+function askExit() { document.getElementById("confirm-overlay").classList.add("show"); }
+function cancelExit() { document.getElementById("confirm-overlay").classList.remove("show"); }
+function confirmExit() { document.getElementById("confirm-overlay").classList.remove("show"); quitToStart(); }
+
+function quitToStart() {
+  document.getElementById("end-overlay").classList.remove("show");
+  document.getElementById("q-overlay").classList.remove("show");
+  document.getElementById("board-screen").style.display = "none";
+  document.getElementById("name-screen").style.display = "flex";
+  resetState();
+}
+
+function restartGame() {
+  document.getElementById("end-overlay").classList.remove("show");
+  resetState();
+  buildBoard(); updateHUD(); updateStatus();
+  document.getElementById("end-title").style.color = "";
+}
+
+function resetState() {
+  playerPos = 0; playerScore = START_SCORE; streak = 0; maxStreak = 0;
+  ownedProps = []; inJail = false; canRoll = true; gameOver = false;
+  const rb = document.getElementById("roll-btn");
+  if (rb) rb.textContent = "🎲 Lanzar dados";
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+</script>
+</body>
+</html>

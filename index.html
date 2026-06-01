@@ -4,11 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ArrendaLex · Monopoly del Arrendamiento Peruano 2026</title>
-<<<<<<< HEAD
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c0392b'/%3E%3Cpath d='M32 12 L50 27 L46 27 L46 50 L18 50 L18 27 L14 27 Z' fill='%23f0d080'/%3E%3Crect x='27' y='36' width='10' height='14' fill='%23c0392b'/%3E%3Crect x='22' y='31' width='7' height='6' fill='%23c0392b'/%3E%3Crect x='35' y='31' width='7' height='6' fill='%23c0392b'/%3E%3Ccircle cx='32' cy='9' r='3' fill='%23f0d080'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c0392b'/%3E%3Cpath d='M32 12 L50 27 L46 27 L46 50 L18 50 L18 27 L14 27 Z' fill='%23f0d080'/%3E%3Crect x='27' y='36' width='10' height='14' fill='%23c0392b'/%3E%3C/svg%3E">
-=======
->>>>>>> 28798b95942787f199a4dde36f88449f3ddb2bdf
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justify-content: center; padding: 16px; min-height: 100vh; }
@@ -65,18 +62,11 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
 .cell.owned { box-shadow: inset 0 0 0 2px #2c9a3c; }
 .cell.owned::after { content: "✓"; position: absolute; top: 1px; right: 2px; font-size: 9px; color: #1a7a2a; font-weight: 900; z-index: 5; background: #cdeccd; border-radius: 50%; width: 13px; height: 13px; line-height: 13px; text-align: center; }
 
-<<<<<<< HEAD
 .color-bar { position: absolute; top: 0; left: 0; right: 0; height: 14px; }
 .bar-top { position: absolute; top: 0; left: 0; right: 0; height: 14px; }
 .bar-bottom { bottom: 0; height: 14px; position: absolute; left: 0; right: 0; }
 .bar-left { top: 0; bottom: 0; left: 0; width: 14px; height: auto; position: absolute; }
 .bar-right { top: 0; bottom: 0; right: 0; width: 14px; height: auto; position: absolute; }
-=======
-.color-bar { position: absolute; left: 0; right: 0; height: 12px; }
-.bar-bottom { bottom: 0; height: 12px; position: absolute; left: 0; right: 0; }
-.bar-left { top: 0; bottom: 0; left: 0; width: 12px; height: auto; position: absolute; }
-.bar-right { top: 0; bottom: 0; right: 0; width: 12px; height: auto; position: absolute; }
->>>>>>> 28798b95942787f199a4dde36f88449f3ddb2bdf
 
 .cell-name { font-size: 9px; font-weight: 800; color: #0a0a0a; line-height: 1.15; z-index: 1; padding: 0 1px; text-transform: uppercase; letter-spacing: 0px; word-break: break-word; }
 .cell-price { font-size: 9px; color: #000; z-index: 1; margin-top: 3px; font-weight: 800; }
@@ -89,14 +79,11 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
 .corner-big { font-size: 10px; font-weight: 900; color: #0a0a0a; text-align: center; line-height: 1.2; }
 .corner-icon { font-size: 30px; }
 .go-arrow { font-size: 11px; color: #b0271b; font-weight: 900; }
-<<<<<<< HEAD
 .go-cell { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 2px; background: linear-gradient(135deg,#f0ead4 0%,#ffe9c2 100%); }
 .go-top { display: flex; align-items: center; gap: 3px; }
 .go-label { font-size: 18px; font-weight: 900; color: #b0271b; letter-spacing: 1px; }
 .go-arrow { font-size: 16px; color: #b0271b; font-weight: 900; line-height: 1; }
 .go-pay { font-size: 9px; font-weight: 800; color: #1a6a2a; }
-=======
->>>>>>> 28798b95942787f199a4dde36f88449f3ddb2bdf
 
 .board-center { grid-column: 2/11; grid-row: 2/11; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #e8f0df; gap: 5px; padding: 8px; border-radius: 4px; }
 .center-logo-box { background: #c0392b; padding: 8px 22px; border-radius: 5px; text-align: center; }
@@ -105,11 +92,7 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
 .center-art { font-size: 30px; margin: 2px 0; }
 .center-tagline { font-size: 9px; color: #2a4a2a; font-weight: 700; letter-spacing: 0.3px; text-align: center; line-height: 1.5; }
 .dice-row { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
-<<<<<<< HEAD
 .die { width: 56px; height: 56px; border-radius: 9px; background: #fff; border: 2px solid #333; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 900; color: #1a1a1a; box-shadow: 0 2px 6px rgba(0,0,0,0.35); line-height: 1; }
-=======
-.die { width: 38px; height: 38px; border-radius: 6px; background: #fff; border: 1.5px solid #333; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #1a1a1a; }
->>>>>>> 28798b95942787f199a4dde36f88449f3ddb2bdf
 .roll-btn { padding: 9px 20px; background: #2c5e2c; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; letter-spacing: 0.5px; }
 .roll-btn:hover { background: #3a7a3a; }
 .roll-btn:disabled { background: #555; cursor: not-allowed; }
@@ -302,11 +285,7 @@ const C = {
 };
 
 const CELLS = [
-<<<<<<< HEAD
   { id:0, type:"corner", name:"GO", icon:"🚀", sub:"Cobras S/200 al pasar", corner:"go" },
-=======
-  { id:0, type:"corner", name:"SALIDA", icon:"🚀", sub:"GO · Cobras S/200 al pasar", corner:"go" },
->>>>>>> 28798b95942787f199a4dde36f88449f3ddb2bdf
   { id:1, type:"prop", name:"CERCADO DE LIMA", dist:"Cercado de Lima", price:"S/60", color:C.brown, art:"Art.1666 C.C.", pts:60,
     q:"¿Qué define el Art. 1666 del Código Civil sobre el arrendamiento?",
     opts:["El arrendador cede el uso del bien a cambio de una renta","El inquilino puede modificar el bien libremente","La renta siempre se paga por adelantado","El contrato debe durar mínimo 5 años"], ans:0,
@@ -525,11 +504,7 @@ function buildBoard() {
             <div class="center-tagline">C.C. Arts. 1666–1712 · C.P.C. Art. 585/594<br>Ley 32430 · Ley 30933 · RAV Mivivienda</div>
             <div class="dice-row"><div class="die" id="die1">⚀</div><div class="die" id="die2">⚁</div></div>
             <button class="roll-btn" id="roll-btn" onclick="rollDice()">🎲 Lanzar dados</button>
-<<<<<<< HEAD
             <div style="font-size:12px;color:#2a4a2a;margin-top:4px;font-weight:700;" id="dice-msg">¡Tu turno, ${playerName}!</div>`;
-=======
-            <div style="font-size:7px;color:#555;margin-top:2px;" id="dice-msg">¡Tu turno, ${playerName}!</div>`;
->>>>>>> 28798b95942787f199a4dde36f88449f3ddb2bdf
           grid.appendChild(c);
         }
         continue;
@@ -547,7 +522,6 @@ function makeBoardCell(cell, row, col) {
   el.id = "cell-" + cell.id;
   if (ownedProps.includes(cell.id)) el.classList.add("owned");
   el.onclick = () => { if(canRoll && !gameOver) peekCell(cell); };
-<<<<<<< HEAD
   let barClass;
   if (row === 10) barClass = "bar-bottom";      // fila inferior → color abajo
   else if (row === 0) barClass = "bar-top";       // fila superior → color arriba
@@ -560,19 +534,6 @@ function makeBoardCell(cell, row, col) {
     else if (row===0) el.style.paddingBottom = "16px";
     else if (col===0) el.style.paddingLeft = "16px";
     else if (col===10) el.style.paddingRight = "16px";
-=======
-  let barClass = "color-bar";
-  if (row===0) barClass = "bar-bottom";
-  if (col===0) barClass = "bar-right";
-  if (col===10) barClass = "bar-left";
-
-  if (cell.type==="prop") {
-    el.innerHTML = `<div class="${barClass}" style="background:${cell.color}"></div><div class="cell-name">${cell.name}</div><div class="cell-price">${cell.price}</div>`;
-    if (row===10) el.style.paddingTop = "15px";
-    else if (row===0) el.style.paddingBottom = "15px";
-    else if (col===0) el.style.paddingRight = "15px";
-    else if (col===10) el.style.paddingLeft = "15px";
->>>>>>> 28798b95942787f199a4dde36f88449f3ddb2bdf
   } else if (cell.type==="chest") {
     el.innerHTML = `<div class="cell-icon">📦</div><div class="cell-name">CAJA LEGAL</div>`;
   } else if (cell.type==="chance") {
@@ -594,17 +555,12 @@ function makeCornerCell(cell) {
   el.className = "cell corner";
   el.id = "cell-" + cell.id;
   el.onclick = () => { if(canRoll && !gameOver) peekCell(cell); };
-<<<<<<< HEAD
   if (cell.corner==="go") {
     el.classList.add("go-cell");
     el.innerHTML = `<div class="go-top"><span class="go-label">GO</span><span class="go-arrow">↓</span></div><div class="go-pay">+S/200</div>`;
   } else {
     el.innerHTML = `<div class="corner-content"><div class="corner-icon">${cell.icon}</div><div class="corner-big">${cell.name}</div><div class="cell-sub" style="font-size:6px;">${cell.sub}</div></div>`;
   }
-=======
-  let extra = cell.corner==="go" ? '<div class="go-arrow">← GO</div>' : '';
-  el.innerHTML = `<div class="corner-content"><div class="corner-icon">${cell.icon}</div><div class="corner-big">${cell.name}</div>${extra}<div class="cell-sub" style="font-size:4.5px;">${cell.sub}</div></div>`;
->>>>>>> 28798b95942787f199a4dde36f88449f3ddb2bdf
   return el;
 }
 
@@ -612,17 +568,10 @@ function rollDice() {
   if (!canRoll || gameOver) return;
   if (inJail) { openJailCard(); return; }
   const d1 = Math.floor(Math.random()*6)+1, d2 = Math.floor(Math.random()*6)+1;
-<<<<<<< HEAD
   document.getElementById("die1").innerHTML = `<span style="font-size:44px;line-height:1;">${DICE_FACES[d1-1]}</span>`;
   document.getElementById("die2").innerHTML = `<span style="font-size:44px;line-height:1;">${DICE_FACES[d2-1]}</span>`;
   const total = d1+d2;
   document.getElementById("dice-msg").innerHTML = `🎲 <b>${d1} + ${d2} = ${total}</b> · avanzas ${total}`;
-=======
-  document.getElementById("die1").textContent = DICE_FACES[d1-1];
-  document.getElementById("die2").textContent = DICE_FACES[d2-1];
-  const total = d1+d2;
-  document.getElementById("dice-msg").textContent = `Sacaste ${total} · avanzas ${total}`;
->>>>>>> 28798b95942787f199a4dde36f88449f3ddb2bdf
   const oldPos = playerPos;
   playerPos = (playerPos + total) % 40;
   if (playerPos < oldPos) {
@@ -1032,8 +981,4 @@ function showToast(msg) {
 }
 </script>
 </body>
-<<<<<<< HEAD
 </html>
-=======
-</html>
->>>>>>> 28798b95942787f199a4dde36f88449f3ddb2bdf

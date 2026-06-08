@@ -59,8 +59,10 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
 .cell { background: #faf7ec; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8px; text-align: center; position: relative; overflow: hidden; cursor: pointer; transition: filter 0.15s, transform 0.1s; padding: 2px 1px; border-radius: 2px; }
 .cell:hover { filter: brightness(1.07); }
 .cell.corner { background: #f0ead4; }
-.cell.owned { box-shadow: inset 0 0 0 2px #2c9a3c; }
-.cell.owned::after { content: "✓"; position: absolute; top: 1px; right: 2px; font-size: 9px; color: #1a7a2a; font-weight: 900; z-index: 5; background: #cdeccd; border-radius: 50%; width: 13px; height: 13px; line-height: 13px; text-align: center; }
+.cell.owned-human { box-shadow: inset 0 0 0 3px #2ecc71; }
+.cell.owned-human::after { content: "🎩"; position: absolute; top: 1px; right: 2px; font-size: 8px; z-index: 5; background: #cdeccd; border-radius: 50%; width: 14px; height: 14px; line-height: 14px; text-align: center; }
+.cell.owned-ai { box-shadow: inset 0 0 0 3px #e74c3c; }
+.cell.owned-ai::after { content: "🤖"; position: absolute; top: 1px; right: 2px; font-size: 8px; z-index: 5; background: #f6d5d2; border-radius: 50%; width: 14px; height: 14px; line-height: 14px; text-align: center; }
 
 .color-bar { position: absolute; top: 0; left: 0; right: 0; height: 14px; }
 .bar-top { position: absolute; top: 0; left: 0; right: 0; height: 14px; }
@@ -133,8 +135,24 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
 .qm-close { width: 100%; padding: 10px; background: #c9a84c; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; color: #1a0a00; cursor: pointer; display: none; }
 .qm-close.show { display: block; }
 
-.player-token { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 24px; z-index: 10; filter: drop-shadow(0 0 5px rgba(201,168,76,1)); animation: bounce 0.5s ease; }
+.player-token { position: absolute; top: 50%; font-size: 20px; z-index: 10; animation: bounce 0.5s ease; }
+.player-token.human { left: 32%; transform: translate(-50%,-50%); filter: drop-shadow(0 0 4px rgba(46,204,113,1)); }
+.player-token.ai { left: 68%; transform: translate(-50%,-50%); filter: drop-shadow(0 0 4px rgba(231,76,60,1)); }
 @keyframes bounce { 0%{transform:translate(-50%,-95%);} 60%{transform:translate(-50%,-35%);} 100%{transform:translate(-50%,-50%);} }
+
+.scoreboard { width: 100%; display: flex; flex-direction: column; gap: 4px; background: rgba(255,255,255,0.85); border-radius: 6px; padding: 6px 8px; margin-top: 2px; }
+.sb-row { display: flex; justify-content: space-between; align-items: center; font-size: 9px; padding: 2px 4px; border-radius: 4px; }
+.sb-row.human { background: rgba(46,204,113,0.18); }
+.sb-row.ai { background: rgba(231,76,60,0.18); }
+.sb-row.active { outline: 2px solid #c9a84c; }
+.sb-who { font-weight: 800; color: #1a2e1a; display: flex; align-items: center; gap: 3px; }
+.sb-nums { font-weight: 700; color: #1a2e1a; }
+.sb-turn { font-size: 9px; font-weight: 800; color: #b0271b; text-align: center; margin-top: 2px; letter-spacing: 0.3px; }
+.ai-thinking { font-size: 11px; color: #b0271b; font-weight: 800; text-align: center; min-height: 14px; }
+
+.ns-diff-row { display: flex; gap: 8px; margin-bottom: 18px; justify-content: center; }
+.ns-diff { padding: 7px 14px; border-radius: 8px; border: 2px solid #555; background: #1a2e1a; color: #cde0c0; cursor: pointer; font-size: 11px; font-weight: 700; transition: all 0.2s; }
+.ns-diff:hover, .ns-diff.sel { border-color: #c9a84c; background: #2a3e1a; color: #f0d080; }
 
 #confirm-overlay, #end-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 150; align-items: center; justify-content: center; padding: 16px; }
 #confirm-overlay.show, #end-overlay.show { display: flex; }
@@ -175,11 +193,11 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
   <input class="ns-input" id="player-name-input" type="text" placeholder="Tu nombre aquí..." maxlength="20" />
   <div class="ns-rules">
     <div class="ns-rules-title">📜 Reglas clave</div>
-    <div class="ns-rule">• Empiezas con <b>1500 puntos</b> de capital.<br>
-    • Para <b>ganar una propiedad</b> debes responder bien una pregunta legal; si fallas pierdes puntos según el valor del distrito.<br>
-    • Cada vez que <b>pasas por GO</b> ganas S/200 + la <b>renta de todas tus propiedades</b>.<br>
-    • Si <b>caes en tu propia propiedad</b>, defiéndela con otra pregunta; si fallas la pierdes y te restan <b>el doble</b> de su valor.<br>
-    • Si tu puntaje baja de <b>1000 puntos, pierdes el juego</b>.</div>
+    <div class="ns-rule">• Juegas contra la <b>IA Jurídica 🤖</b>: por turnos, ambos avanzan y conquistan los 22 distritos de Lima.<br>
+    • Para <b>ganar una propiedad</b> debes responder bien una pregunta legal; si fallas pierdes puntos.<br>
+    • Si caes en una <b>propiedad del rival</b>, puedes <b>robársela</b> respondiendo una pregunta difícil.<br>
+    • <b>Gana</b> quien controle los 22 distritos, o quien tenga <b>más distritos</b> cuando ya no queden libres (desempate por puntos).<br>
+    • Cada vez que <b>pasas por GO</b> ganas S/200 + la renta de tus propiedades.</div>
   </div>
   <div class="ns-label">Elige tu ficha</div>
   <div class="ns-token-row">
@@ -188,6 +206,12 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
     <div style="text-align:center"><div class="ns-token" data-tok="⚖️" onclick="selectToken(this)">⚖️</div><div class="ns-token-lbl">Abogado</div></div>
     <div style="text-align:center"><div class="ns-token" data-tok="🔑" onclick="selectToken(this)">🔑</div><div class="ns-token-lbl">Agente</div></div>
     <div style="text-align:center"><div class="ns-token" data-tok="📜" onclick="selectToken(this)">📜</div><div class="ns-token-lbl">Gestor</div></div>
+  </div>
+  <div class="ns-label">Dificultad de la IA Jurídica 🤖</div>
+  <div class="ns-diff-row">
+    <div class="ns-diff" data-diff="0.70" onclick="selectDiff(this)">😊 Fácil</div>
+    <div class="ns-diff sel" data-diff="0.85" onclick="selectDiff(this)">🤔 Difícil</div>
+    <div class="ns-diff" data-diff="0.95" onclick="selectDiff(this)">🧠 Experta</div>
   </div>
   <button class="ns-start" onclick="startBoard()">🎲 Entrar al tablero</button>
 </div>
@@ -199,14 +223,14 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
         <div class="hud-token" id="hud-token">🎩</div>
         <div>
           <div class="hud-name" id="hud-name">Jugador</div>
-          <div class="hud-role">Arrendatario · Lima 2026</div>
+          <div class="hud-role">Tú · 🟢 verde</div>
         </div>
       </div>
       <div class="hud-stats">
-        <div class="hud-stat"><div class="hud-val" id="hud-score">1500</div><div class="hud-lbl">Puntos</div></div>
-        <div class="hud-stat"><div class="hud-val" id="hud-props">0</div><div class="hud-lbl">Propiedades</div></div>
+        <div class="hud-stat"><div class="hud-val" id="hud-score">1500</div><div class="hud-lbl">Tus pts</div></div>
+        <div class="hud-stat"><div class="hud-val" id="hud-props">0</div><div class="hud-lbl">Tus distritos</div></div>
+        <div class="hud-stat"><div class="hud-val" style="color:#e57373;" id="hud-ai-props">0</div><div class="hud-lbl">Distritos IA</div></div>
         <div class="hud-stat"><div class="hud-val" id="hud-streak">0</div><div class="hud-lbl">Racha</div></div>
-        <div class="hud-stat"><div class="hud-val" id="hud-pos">GO</div><div class="hud-lbl">Casilla</div></div>
         <button class="exit-btn" onclick="askExit()">✕ Salir</button>
       </div>
     </div>
@@ -456,11 +480,46 @@ const JAIL_CARDS = [
 ];
 
 let playerName = "Jugador", playerToken = "🎩";
-let playerPos = 0, playerScore = START_SCORE, streak = 0, maxStreak = 0;
-let ownedProps = [];
-let inJail = false, canRoll = true, gameOver = false;
-let selectedToken = null;
+let selectedToken = null, selectedDiff = 0.85, aiAccuracy = 0.85;
 let mat = [];
+
+// Jugadores
+const human = { name: "Tú", token: "🎩", pos: 0, score: START_SCORE, props: [], cls: "human" };
+const ai = { name: "IA Jurídica", token: "🤖", pos: 0, score: START_SCORE, props: [], cls: "ai" };
+let currentTurn = "human";
+let streak = 0, maxStreak = 0;
+let inJail = false, canRoll = true, gameOver = false;
+
+// Banco barajado por partida
+let propOrder = [], propIdx = 0;
+let defendBag = [], defendIdx = 0;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Devuelve una pregunta del banco barajado (rota sin repetir hasta agotar)
+function nextPropQuestion() {
+  if (propIdx >= propOrder.length) { propOrder = shuffle(propOrder); propIdx = 0; }
+  return propOrder[propIdx++];
+}
+function nextDefendQuestion() {
+  if (defendIdx >= defendBag.length) { defendBag = shuffle(DEFEND_CARDS); defendIdx = 0; }
+  return defendBag[defendIdx++];
+}
+
+const TOTAL_DISTRICTS = CELLS.filter(c => c.type === "prop").length;
+
+function selectDiff(el) {
+  document.querySelectorAll(".ns-diff").forEach(t => t.classList.remove("sel"));
+  el.classList.add("sel");
+  selectedDiff = parseFloat(el.dataset.diff);
+}
 
 function selectToken(el) {
   document.querySelectorAll(".ns-token").forEach(t => t.classList.remove("sel"));
@@ -473,6 +532,9 @@ function startBoard() {
   if (!nameVal) { showToast("⚠️ Ingresa tu nombre"); return; }
   if (!selectedToken) { showToast("⚠️ Elige una ficha"); return; }
   playerName = nameVal; playerToken = selectedToken;
+  human.name = nameVal; human.token = selectedToken;
+  aiAccuracy = selectedDiff;
+  resetState();
   document.getElementById("name-screen").style.display = "none";
   document.getElementById("board-screen").style.display = "block";
   document.getElementById("hud-name").textContent = playerName;
@@ -499,12 +561,16 @@ function buildBoard() {
         if (row===1&&col===1) {
           const c = document.createElement("div");
           c.className = "board-center";
-          c.innerHTML = `<div class="center-logo-box"><div class="center-logo">ArrendaLex</div><div class="center-sub">🇵🇪 Código Civil + Leyes 2026</div></div>
-            <div class="center-art">🏛️</div>
-            <div class="center-tagline">C.C. Arts. 1666–1712 · C.P.C. Art. 585/594<br>Ley 32430 · Ley 30933 · RAV Mivivienda</div>
+          c.innerHTML = `<div class="center-logo-box"><div class="center-logo">ArrendaLex</div><div class="center-sub">🇵🇪 Jugador vs IA · 2026</div></div>
+            <div class="scoreboard">
+              <div class="sb-row human active" id="sb-human"><span class="sb-who">🎩 <span id="sb-human-name">Tú</span></span><span class="sb-nums" id="sb-human-nums">🏠0 · 1500</span></div>
+              <div class="sb-row ai" id="sb-ai"><span class="sb-who">🤖 IA Jurídica</span><span class="sb-nums" id="sb-ai-nums">🏠0 · 1500</span></div>
+              <div class="sb-turn" id="sb-turn">Turno: 🎩 Tú</div>
+            </div>
+            <div class="ai-thinking" id="ai-thinking"></div>
             <div class="dice-row"><div class="die" id="die1">⚀</div><div class="die" id="die2">⚁</div></div>
             <button class="roll-btn" id="roll-btn" onclick="rollDice()">🎲 Lanzar dados</button>
-            <div style="font-size:12px;color:#2a4a2a;margin-top:4px;font-weight:700;" id="dice-msg">¡Tu turno, ${playerName}!</div>`;
+            <div style="font-size:11px;color:#2a4a2a;margin-top:2px;font-weight:700;" id="dice-msg">¡Tu turno, ${playerName}!</div>`;
           grid.appendChild(c);
         }
         continue;
@@ -516,12 +582,18 @@ function buildBoard() {
   updateTokenOnBoard();
 }
 
+function applyOwnerClass(el, id) {
+  el.classList.remove("owned-human", "owned-ai");
+  if (human.props.includes(id)) el.classList.add("owned-human");
+  else if (ai.props.includes(id)) el.classList.add("owned-ai");
+}
+
 function makeBoardCell(cell, row, col) {
   const el = document.createElement("div");
   el.className = "cell";
   el.id = "cell-" + cell.id;
-  if (ownedProps.includes(cell.id)) el.classList.add("owned");
-  el.onclick = () => { if(canRoll && !gameOver) peekCell(cell); };
+  if (cell.type === "prop") applyOwnerClass(el, cell.id);
+  el.onclick = () => { if(canRoll && !gameOver && currentTurn==="human") peekCell(cell); };
   let barClass;
   if (row === 10) barClass = "bar-bottom";      // fila inferior → color abajo
   else if (row === 0) barClass = "bar-top";       // fila superior → color arriba
@@ -554,7 +626,7 @@ function makeCornerCell(cell) {
   const el = document.createElement("div");
   el.className = "cell corner";
   el.id = "cell-" + cell.id;
-  el.onclick = () => { if(canRoll && !gameOver) peekCell(cell); };
+  el.onclick = () => { if(canRoll && !gameOver && currentTurn==="human") peekCell(cell); };
   if (cell.corner==="go") {
     el.classList.add("go-cell");
     el.innerHTML = `<div class="go-top"><span class="go-label">GO</span><span class="go-arrow">↓</span></div><div class="go-pay">+S/200</div>`;
@@ -565,78 +637,88 @@ function makeCornerCell(cell) {
 }
 
 function rollDice() {
-  if (!canRoll || gameOver) return;
+  if (!canRoll || gameOver || currentTurn !== "human") return;
   if (inJail) { openJailCard(); return; }
   const d1 = Math.floor(Math.random()*6)+1, d2 = Math.floor(Math.random()*6)+1;
   document.getElementById("die1").innerHTML = `<span style="font-size:44px;line-height:1;">${DICE_FACES[d1-1]}</span>`;
   document.getElementById("die2").innerHTML = `<span style="font-size:44px;line-height:1;">${DICE_FACES[d2-1]}</span>`;
   const total = d1+d2;
   document.getElementById("dice-msg").innerHTML = `🎲 <b>${d1} + ${d2} = ${total}</b> · avanzas ${total}`;
-  const oldPos = playerPos;
-  playerPos = (playerPos + total) % 40;
-  if (playerPos < oldPos) {
+  const oldPos = human.pos;
+  human.pos = (human.pos + total) % 40;
+  if (human.pos < oldPos) {
     let rent = 0;
-    ownedProps.forEach(id => { rent += CELLS[id].pts; });
-    playerScore += 200 + rent;
-    if (rent > 0) showToast("🚀 ¡Pasaste por GO! +S/200 + S/" + rent + " de renta de tus propiedades");
+    human.props.forEach(id => { rent += CELLS[id].pts; });
+    human.score += 200 + rent;
+    if (rent > 0) showToast("🚀 ¡Pasaste por GO! +S/200 + S/" + rent + " de renta");
     else showToast("🚀 ¡Pasaste por GO/SALIDA! +S/200");
   }
   updateTokenOnBoard(); updateHUD(); updateStatus();
-  const cell = CELLS[playerPos];
+  const cell = CELLS[human.pos];
   setTimeout(() => openCell(cell), 450);
 }
 
 function updateTokenOnBoard() {
   document.querySelectorAll(".player-token").forEach(e => e.remove());
-  const cellEl = document.getElementById("cell-" + playerPos);
-  if (cellEl) {
-    const tok = document.createElement("div");
-    tok.className = "player-token";
-    tok.textContent = playerToken;
-    cellEl.appendChild(tok);
-  }
-  document.getElementById("hud-pos").textContent = playerPos === 0 ? "GO" : playerPos;
+  [human, ai].forEach(p => {
+    const cellEl = document.getElementById("cell-" + p.pos);
+    if (cellEl) {
+      const tok = document.createElement("div");
+      tok.className = "player-token " + p.cls;
+      tok.textContent = p.token;
+      cellEl.appendChild(tok);
+    }
+  });
 }
 
 function updateHUD() {
-  document.getElementById("hud-score").textContent = playerScore;
-  document.getElementById("hud-props").textContent = ownedProps.length;
+  document.getElementById("hud-score").textContent = human.score;
+  document.getElementById("hud-props").textContent = human.props.length;
+  const aiP = document.getElementById("hud-ai-props");
+  if (aiP) aiP.textContent = ai.props.length;
   document.getElementById("hud-streak").innerHTML = streak + ' <span class="streak-flames">' + (streak>=3?"🔥":streak>=1?"✨":"") + '</span>';
-  document.getElementById("hud-pos").textContent = playerPos === 0 ? "GO" : playerPos;
+  // Scoreboard central
+  const hn = document.getElementById("sb-human-name"); if (hn) hn.textContent = human.name;
+  const hNums = document.getElementById("sb-human-nums"); if (hNums) hNums.textContent = "🏠" + human.props.length + " · " + human.score;
+  const aNums = document.getElementById("sb-ai-nums"); if (aNums) aNums.textContent = "🏠" + ai.props.length + " · " + ai.score;
+  const sbH = document.getElementById("sb-human"), sbA = document.getElementById("sb-ai");
+  if (sbH && sbA) {
+    sbH.classList.toggle("active", currentTurn==="human");
+    sbA.classList.toggle("active", currentTurn==="ai");
+  }
+  const sbT = document.getElementById("sb-turn");
+  if (sbT) sbT.textContent = currentTurn==="human" ? ("Turno: 🎩 " + human.name) : "Turno: 🤖 IA Jurídica";
   renderProps();
 }
 
 function updateStatus() {
   if (gameOver) return;
   const banner = document.getElementById("status-banner");
-  const total = CELLS.filter(c=>c.type==="prop").length;
   banner.className = "status-banner";
-  const margin = playerScore - LOSE_THRESHOLD;
-  if (playerScore < 1150) {
+  const claimed = human.props.length + ai.props.length;
+  const free = TOTAL_DISTRICTS - claimed;
+  const diff = human.props.length - ai.props.length;
+  if (diff >= 3) {
+    banner.classList.add("status-win");
+    banner.innerHTML = `🏆 ¡DOMINAS LIMA! Tú ${human.props.length} 🆚 ${ai.props.length} IA · ${free} distritos libres`;
+  } else if (diff <= -3) {
     banner.classList.add("status-danger");
-    banner.innerHTML = `⚠️ ¡PELIGRO! ${playerScore} pts · Si bajas de ${LOSE_THRESHOLD} pierdes el juego (margen: ${margin} pts)`;
-  } else if (playerScore >= 2200 || ownedProps.length >= 8) {
-    banner.classList.add("status-win");
-    banner.innerHTML = `🏆 ¡VAS GANANDO! ${playerScore} pts · ${ownedProps.length}/${total} distritos · ¡Eres experto!`;
-  } else if (playerScore >= 1700 || ownedProps.length >= 4) {
-    banner.classList.add("status-win");
-    banner.innerHTML = `📈 ¡Buen avance! ${playerScore} pts · ${ownedProps.length}/${total} distritos · Sigue conquistando Lima`;
+    banner.innerHTML = `⚠️ ¡La IA va ganando! Tú ${human.props.length} 🆚 ${ai.props.length} IA · recupera distritos (${free} libres)`;
   } else {
     banner.classList.add("status-neutral");
-    banner.innerHTML = `⚖️ En juego · ${playerScore} pts · ${ownedProps.length}/${total} distritos · Mantente sobre ${LOSE_THRESHOLD}`;
+    banner.innerHTML = `⚖️ Partida pareja · Tú ${human.props.length} 🆚 ${ai.props.length} IA · ${free} distritos libres`;
   }
 }
 
 function renderProps() {
   const list = document.getElementById("props-list");
-  const total = CELLS.filter(c=>c.type==="prop").length;
-  document.getElementById("props-count-lbl").textContent = ownedProps.length + " de " + total + " distritos";
-  if (ownedProps.length === 0) {
-    list.innerHTML = '<span class="props-empty">Aún no has ganado propiedades. Responde bien las preguntas para conquistarlas.</span>';
+  document.getElementById("props-count-lbl").textContent = human.props.length + " tuyos · " + ai.props.length + " IA · " + TOTAL_DISTRICTS + " total";
+  if (human.props.length === 0) {
+    list.innerHTML = '<span class="props-empty">Aún no has ganado distritos. Responde bien para conquistarlos antes que la IA.</span>';
     return;
   }
   list.innerHTML = "";
-  ownedProps.forEach(id => {
+  human.props.forEach(id => {
     const c = CELLS[id];
     const chip = document.createElement("div");
     chip.className = "prop-chip";
@@ -665,13 +747,18 @@ function peekCell(cell) {
   document.getElementById("qm-feedback").className = "qm-feedback";
 
   if (cell.type==="prop") {
-    const owned = ownedProps.includes(cell.id);
-    document.getElementById("qm-price").textContent = owned
-      ? "Ya es tuya · si vuelves a caer aquí deberás defenderla con una pregunta"
+    const mine = human.props.includes(cell.id);
+    const enemy = ai.props.includes(cell.id);
+    document.getElementById("qm-price").textContent = mine
+      ? "Ya es tuya · defiéndela si vuelves o si la IA cae aquí"
+      : enemy
+      ? "🤖 Distrito de la IA · si caes aquí puedes intentar robárselo"
       : "Precio: " + cell.price + " · +" + cell.pts + " pts si aciertas · si fallas -" + Math.max(100, cell.pts) + " pts";
-    document.getElementById("qm-text").textContent = owned
-      ? "🏠 Esta propiedad ya está en tu poder. Si caes nuevamente aquí, deberás responder una pregunta sobre el Código Civil/Procesal peruano 2026 para conservarla."
-      : "🔒 Esta casilla guarda una pregunta sobre las leyes de arrendamiento peruanas (Código Civil y Código Procesal Civil 2026). La pregunta y sus opciones solo se revelan cuando caes aquí con los dados. ¡Sin trampas!";
+    document.getElementById("qm-text").textContent = mine
+      ? "🏠 Este distrito ya es tuyo (verde)."
+      : enemy
+      ? "🤖 Este distrito es de la IA Jurídica (rojo). Si caes aquí con los dados, responde una pregunta para robárselo."
+      : "🔒 Casilla con pregunta legal (Código Civil y Procesal peruano 2026). Se revela solo cuando caes aquí con los dados.";
     document.getElementById("qm-art").textContent = "📖 Tema: " + cell.art;
   } else if (cell.type==="chest") {
     document.getElementById("qm-price").textContent = "Carta sorpresa positiva";
@@ -717,21 +804,22 @@ function openCell(cell) {
   canRoll = false;
 
   if (cell.type==="prop") {
-    if (ownedProps.includes(cell.id)) {
-      // DEFENDER la propiedad con otra pregunta aleatoria
-      openDefendCard(cell);
-      return;
+    if (human.props.includes(cell.id)) {
+      openDefendCard(cell); return;
+    } else if (ai.props.includes(cell.id)) {
+      openStealCard(cell); return;
     } else {
+      const q = nextPropQuestion();
       document.getElementById("qm-price").textContent = "Precio: " + cell.price + " · +" + cell.pts + " pts si aciertas · si fallas -" + Math.max(100, cell.pts) + " pts";
-      document.getElementById("qm-text").textContent = cell.q;
-      document.getElementById("qm-art").textContent = "📖 " + cell.art;
+      document.getElementById("qm-text").textContent = q.q;
+      document.getElementById("qm-art").textContent = "📖 " + q.art;
       const optsEl = document.getElementById("qm-opts");
       optsEl.innerHTML = "";
       ["A","B","C","D"].forEach((L,i) => {
         const btn = document.createElement("button");
         btn.className = "qm-opt";
-        btn.innerHTML = `<span class="qm-letter">${L}</span><span>${cell.opts[i]}</span>`;
-        btn.onclick = () => answerProp(i, cell, btn, optsEl);
+        btn.innerHTML = `<span class="qm-letter">${L}</span><span>${q.opts[i]}</span>`;
+        btn.onclick = () => answerProp(i, cell, q, btn, optsEl);
         optsEl.appendChild(btn);
       });
     }
@@ -745,17 +833,16 @@ function openCell(cell) {
     document.getElementById("qm-text").textContent = "Impuesto a la renta. Con la Ley 32430 (Arrendamiento Justo, vigente desde enero 2026), el propietario paga 5% solo sobre lo que efectivamente cobra, vía Formulario Virtual 1683.";
     document.getElementById("qm-art").textContent = "📖 Ley 32430 · SUNAT · Renta 1ra categoría";
     document.getElementById("qm-opts").innerHTML = "";
-    playerScore -= loss; streak = 0; updateHUD(); updateStatus();
+    human.score -= loss; streak = 0; updateHUD(); updateStatus();
     showFeedback("no", "💸 Pagaste S/" + loss + " de impuesto");
     document.getElementById("qm-close").classList.add("show");
-    checkLose();
   } else if (cell.type==="rail") {
     const gain = cell.pts||50;
     document.getElementById("qm-price").textContent = "+" + gain + " puntos";
     document.getElementById("qm-text").textContent = "Trámite registral. Inscribir tu contrato en el RAV de Mivivienda y legalizar firmas ante notario es clave para acceder al desalojo express (Ley 30933) y proteger tu posición.";
     document.getElementById("qm-art").textContent = "📖 Ley 30933 · RAV Fondo Mivivienda";
     document.getElementById("qm-opts").innerHTML = "";
-    playerScore += gain; updateHUD(); updateStatus();
+    human.score += gain; updateHUD(); updateStatus();
     showFeedback("ok", "✅ +" + gain + " puntos por buen trámite registral");
     document.getElementById("qm-close").classList.add("show");
   } else if (cell.type==="util") {
@@ -764,7 +851,7 @@ function openCell(cell) {
     document.getElementById("qm-text").textContent = "Servicios básicos: deben pactarse en el contrato (quién paga agua, luz, gas). El arrendador NO puede cortarlos para forzar tu salida; eso es ilegal.";
     document.getElementById("qm-art").textContent = "📖 Art. 1681 C.C. · Servicios básicos";
     document.getElementById("qm-opts").innerHTML = "";
-    playerScore += gain; updateHUD(); updateStatus();
+    human.score += gain; updateHUD(); updateStatus();
     showFeedback("ok", "✅ +" + gain + " puntos");
     document.getElementById("qm-close").classList.add("show");
   } else {
@@ -773,7 +860,7 @@ function openCell(cell) {
     if (cell.corner==="go") {
       document.getElementById("qm-text").textContent = "🚀 SALIDA (GO). Es el punto de inicio del tablero. Cada vez que pasas por aquí cobras S/200, como en el Monopoly clásico.";
       document.getElementById("qm-art").textContent = "📍 Punto de inicio · Casilla 0";
-      playerScore += 200; updateHUD(); updateStatus();
+      playerScoreGoHuman();
       showFeedback("ok", "🚀 ¡Estás en GO! +S/200");
     } else if (cell.corner==="jail") {
       document.getElementById("qm-text").textContent = "⚖️ ¡Caíste en proceso de DESALOJO! (la 'cárcel' del juego). Para liberarte y seguir avanzando debes responder correctamente una pregunta COMODÍN sobre el desalojo en Perú. En tu próximo turno saca tu carta comodín.";
@@ -792,10 +879,10 @@ function openCell(cell) {
 }
 
 function openDefendCard(cell) {
-  const card = DEFEND_CARDS[Math.floor(Math.random()*DEFEND_CARDS.length)];
-  document.getElementById("qm-badge-wrap").innerHTML = `<span class="qm-defendbadge">🛡️ DEFIENDE TU PROPIEDAD</span>`;
+  const card = nextDefendQuestion();
+  document.getElementById("qm-badge-wrap").innerHTML = `<span class="qm-defendbadge">🛡️ DEFIENDE TU DISTRITO</span>`;
   document.getElementById("qm-prop").textContent = "Volviste a " + cell.dist;
-  document.getElementById("qm-price").textContent = "Responde bien para CONSERVARLA · si fallas pierdes el distrito y -" + (cell.pts*2) + " pts (doble del valor)";
+  document.getElementById("qm-price").textContent = "Responde bien para CONSERVARLO · si fallas pierdes el distrito y -" + (cell.pts*2) + " pts";
   document.getElementById("qm-text").textContent = card.q;
   document.getElementById("qm-art").textContent = "📖 Código Civil + Código Procesal Civil 2026";
   const optsEl = document.getElementById("qm-opts");
@@ -816,20 +903,63 @@ function answerDefend(idx, cell, card, btn, optsEl) {
   optsEl.querySelectorAll(".qm-opt")[card.ans].classList.add("correct");
   if (!ok) btn.classList.add("wrong");
   if (ok) {
-    playerScore += 50;
-    showFeedback("ok", "🛡️ ¡Defendida! +50 pts. Conservas " + cell.dist + ".\n\n" + card.exp);
+    human.score += 50;
+    showFeedback("ok", "🛡️ ¡Defendido! +50 pts. Conservas " + cell.dist + ".\n\n" + card.exp);
   } else {
-    ownedProps = ownedProps.filter(id => id !== cell.id);
+    human.props = human.props.filter(id => id !== cell.id);
     const penalty = cell.pts * 2;
-    playerScore -= penalty;
+    human.score -= penalty;
     const cellEl = document.getElementById("cell-"+cell.id);
-    if (cellEl) cellEl.classList.remove("owned");
+    if (cellEl) applyOwnerClass(cellEl, cell.id);
     streak = 0;
-    showFeedback("no", "❌ Perdiste " + cell.dist + " y -" + penalty + " pts (el doble del valor del distrito).\n\n" + card.exp);
+    showFeedback("no", "❌ Perdiste " + cell.dist + " y -" + penalty + " pts.\n\n" + card.exp);
   }
   updateHUD(); updateStatus();
   document.getElementById("qm-close").classList.add("show");
-  checkLose();
+  checkWinner();
+}
+
+// ----- ROBO: humano cae en distrito de la IA -----
+function openStealCard(cell) {
+  const card = nextDefendQuestion();
+  document.getElementById("qm-badge-wrap").innerHTML = `<span class="qm-defendbadge" style="background:rgba(231,76,60,0.25);color:#ef9a9a;border-color:rgba(231,76,60,0.5);">⚔️ ROBA EL DISTRITO A LA IA</span>`;
+  document.getElementById("qm-prop").textContent = "Distrito de la IA: " + cell.dist;
+  document.getElementById("qm-price").textContent = "Acierta y le robas " + cell.dist + " (+" + cell.pts + " pts) · si fallas -" + Math.max(100, cell.pts) + " pts";
+  document.getElementById("qm-text").textContent = card.q;
+  document.getElementById("qm-art").textContent = "📖 Código Civil + Código Procesal Civil 2026";
+  const optsEl = document.getElementById("qm-opts");
+  optsEl.innerHTML = "";
+  ["A","B","C","D"].forEach((L,i) => {
+    const btn = document.createElement("button");
+    btn.className = "qm-opt";
+    btn.innerHTML = `<span class="qm-letter">${L}</span><span>${card.opts[i]}</span>`;
+    btn.onclick = () => answerSteal(i, cell, card, btn, optsEl);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById("q-overlay").classList.add("show");
+}
+
+function answerSteal(idx, cell, card, btn, optsEl) {
+  optsEl.querySelectorAll(".qm-opt").forEach(b => b.disabled = true);
+  const ok = idx === card.ans;
+  optsEl.querySelectorAll(".qm-opt")[card.ans].classList.add("correct");
+  if (!ok) btn.classList.add("wrong");
+  if (ok) {
+    ai.props = ai.props.filter(id => id !== cell.id);
+    human.props.push(cell.id);
+    human.score += cell.pts; ai.score -= cell.pts;
+    streak++; if (streak > maxStreak) maxStreak = streak;
+    const cellEl = document.getElementById("cell-"+cell.id);
+    if (cellEl) applyOwnerClass(cellEl, cell.id);
+    showFeedback("ok", "⚔️ ¡Le robaste " + cell.dist + " a la IA! +" + cell.pts + " pts.\n\n" + card.exp);
+  } else {
+    const penalty = Math.max(100, cell.pts);
+    human.score -= penalty; streak = 0;
+    showFeedback("no", "❌ No lograste robar " + cell.dist + ". -" + penalty + " pts.\n\n" + card.exp);
+  }
+  updateHUD(); updateStatus();
+  document.getElementById("qm-close").classList.add("show");
+  checkWinner();
 }
 
 function showCardResult(title, card, cell) {
@@ -837,12 +967,11 @@ function showCardResult(title, card, cell) {
   document.getElementById("qm-text").textContent = card.icon + " " + card.text;
   document.getElementById("qm-art").textContent = "📖 " + title + " · Arrendamiento Perú 2026";
   document.getElementById("qm-opts").innerHTML = "";
-  playerScore += card.pts;
+  human.score += card.pts;
   if (card.pts < 0) streak = 0;
   updateHUD(); updateStatus();
   showFeedback(card.pts>0?"ok":"no", (card.pts>0?"✅ +":"❌ ") + Math.abs(card.pts) + " puntos");
   document.getElementById("qm-close").classList.add("show");
-  checkLose();
 }
 
 function openJailCard() {
@@ -872,62 +1001,85 @@ function answerJail(idx, card, btn, optsEl) {
   optsEl.querySelectorAll(".qm-opt")[card.ans].classList.add("correct");
   if (!ok) btn.classList.add("wrong");
   if (ok) {
-    inJail = false; playerScore += 100;
+    inJail = false; human.score += 100;
     document.getElementById("roll-btn").textContent = "🎲 Lanzar dados";
     showFeedback("ok", "🃏 ¡Correcto! +100 pts. Saliste del desalojo, ya puedes lanzar los dados.\n\n" + card.exp);
   } else {
-    playerScore -= 100;
+    human.score -= 100;
     showFeedback("no", "❌ Incorrecto. -100 pts. Sigues en desalojo, intenta con otro comodín en tu próximo turno.\n\n" + card.exp);
   }
   updateHUD(); updateStatus();
   document.getElementById("qm-close").classList.add("show");
-  checkLose();
+  checkWinner();
 }
 
-function answerProp(idx, cell, btn, optsEl) {
+function answerProp(idx, cell, q, btn, optsEl) {
   optsEl.querySelectorAll(".qm-opt").forEach(b => b.disabled = true);
-  const ok = idx === cell.ans;
-  optsEl.querySelectorAll(".qm-opt")[cell.ans].classList.add("correct");
+  const ok = idx === q.ans;
+  optsEl.querySelectorAll(".qm-opt")[q.ans].classList.add("correct");
   if (!ok) btn.classList.add("wrong");
   if (ok) {
-    playerScore += cell.pts;
-    ownedProps.push(cell.id);
+    human.score += cell.pts;
+    human.props.push(cell.id);
     streak++; if (streak > maxStreak) maxStreak = streak;
     const cellEl = document.getElementById("cell-"+cell.id);
-    if (cellEl) cellEl.classList.add("owned");
+    if (cellEl) applyOwnerClass(cellEl, cell.id);
     let bonus = "";
-    if (streak >= 3) { playerScore += 50; bonus = "\n🔥 ¡Racha de " + streak + "! Bonus +50 pts."; }
-    showFeedback("ok", "✅ ¡Correcto! +" + cell.pts + " pts · Ganaste " + cell.dist + bonus + "\n\n" + cell.exp);
+    if (streak >= 3) { human.score += 50; bonus = "\n🔥 ¡Racha de " + streak + "! Bonus +50 pts."; }
+    showFeedback("ok", "✅ ¡Correcto! +" + cell.pts + " pts · Conquistaste " + cell.dist + bonus + "\n\n" + q.exp);
   } else {
     const penalty = Math.max(100, cell.pts);
-    playerScore -= penalty; streak = 0;
-    showFeedback("no", "❌ Incorrecto. -" + penalty + " pts · No ganaste el distrito. Racha reiniciada.\n\n" + cell.exp);
+    human.score -= penalty; streak = 0;
+    showFeedback("no", "❌ Incorrecto. -" + penalty + " pts · No ganaste el distrito.\n\n" + q.exp);
   }
   updateHUD(); updateStatus();
   document.getElementById("qm-close").classList.add("show");
-  checkLose();
+  checkWinner();
 }
 
-function checkLose() {
-  if (playerScore < LOSE_THRESHOLD && !gameOver) {
-    gameOver = true;
-    setTimeout(showGameOver, 600);
+function playerScoreGoHuman() {
+  human.score += 200; updateHUD(); updateStatus();
+}
+
+// Comprueba si la partida terminó. Cierra el turno si no.
+function checkWinner() {
+  if (gameOver) return;
+  // Victoria por dominio total
+  if (human.props.length >= TOTAL_DISTRICTS) { endGame("human", "dominio"); return; }
+  if (ai.props.length >= TOTAL_DISTRICTS) { endGame("ai", "dominio"); return; }
+  // ¿Ya no quedan distritos libres? Gana por mayoría
+  const claimed = human.props.length + ai.props.length;
+  if (claimed >= TOTAL_DISTRICTS) {
+    if (human.props.length > ai.props.length) endGame("human", "mayoria");
+    else if (ai.props.length > human.props.length) endGame("ai", "mayoria");
+    else endGame(human.score >= ai.score ? "human" : "ai", "puntos");
   }
 }
 
-function showGameOver() {
+function endGame(winner, reason) {
+  gameOver = true;
+  setTimeout(() => showGameOver(winner, reason), 600);
+}
+
+function showGameOver(winner, reason) {
   document.getElementById("q-overlay").classList.remove("show");
-  const total = CELLS.filter(c=>c.type==="prop").length;
-  document.getElementById("end-icon").textContent = "💸";
-  document.getElementById("end-title").textContent = "¡Juego terminado!";
-  document.getElementById("end-title").style.color = "#ef9a9a";
-  document.getElementById("end-rank-wrap").innerHTML = `<span class="end-rank" style="border-color:#e53935;color:#ef9a9a;">🚪 Desalojado por bajo puntaje</span>`;
-  document.getElementById("end-score").textContent = playerScore + " pts";
-  document.getElementById("end-msg").textContent = `${playerName}, tu puntaje bajó de ${LOSE_THRESHOLD} puntos y perdiste el juego. En el arrendamiento real, no conocer tus derechos también tiene un costo. ¡Estudia los artículos y vuelve a intentarlo!`;
+  const humanWon = winner === "human";
+  const reasonTxt = reason === "dominio" ? "Dominio total del tablero"
+    : reason === "mayoria" ? "Mayoría de distritos" : "Desempate por puntos";
+  document.getElementById("end-icon").textContent = humanWon ? "🏆" : "🤖";
+  document.getElementById("end-title").textContent = humanWon ? "¡Ganaste!" : "Ganó la IA Jurídica";
+  document.getElementById("end-title").style.color = humanWon ? "#a5d6a7" : "#ef9a9a";
+  document.getElementById("end-rank-wrap").innerHTML = humanWon
+    ? `<span class="end-rank" style="border-color:#2ecc71;color:#a5d6a7;">🥇 ${reasonTxt}</span>`
+    : `<span class="end-rank" style="border-color:#e53935;color:#ef9a9a;">🤖 ${reasonTxt}</span>`;
+  document.getElementById("end-score").textContent = `Tú ${human.props.length} 🆚 ${ai.props.length} IA`;
+  document.getElementById("end-msg").textContent = humanWon
+    ? `${playerName}, conquistaste Lima conociendo tus derechos de arrendatario. ¡Bien jugado!`
+    : `${playerName}, la IA Jurídica controló más distritos. Repasa los artículos y la revancha será tuya.`;
   document.getElementById("end-stats-row").innerHTML =
-    `<div class="end-stat-box"><div class="end-stat-v">${ownedProps.length}/${total}</div><div class="end-stat-l">Distritos</div></div>
-     <div class="end-stat-box"><div class="end-stat-v">${maxStreak}</div><div class="end-stat-l">Mejor racha</div></div>
-     <div class="end-stat-box"><div class="end-stat-v">${playerScore}</div><div class="end-stat-l">Puntaje final</div></div>`;
+    `<div class="end-stat-box"><div class="end-stat-v">${human.props.length}</div><div class="end-stat-l">Tus distritos</div></div>
+     <div class="end-stat-box"><div class="end-stat-v">${ai.props.length}</div><div class="end-stat-l">Distritos IA</div></div>
+     <div class="end-stat-box"><div class="end-stat-v">${human.score}</div><div class="end-stat-l">Tus puntos</div></div>`;
   document.getElementById("end-overlay").classList.add("show");
 }
 
@@ -940,10 +1092,124 @@ function showFeedback(type, text) {
 function closeQuestion() {
   document.getElementById("q-overlay").classList.remove("show");
   if (gameOver) return;
-  canRoll = true;
-  const msg = inJail ? "⚖️ En desalojo · usa comodín" : "¡Tu turno, " + playerName + "! 🎲";
+  // Terminó la acción del humano → turno de la IA
+  startAiTurn();
+}
+
+// ===================== TURNO DE LA IA =====================
+function startAiTurn() {
+  currentTurn = "ai";
+  canRoll = false;
+  updateHUD();
+  const rb = document.getElementById("roll-btn");
+  if (rb) rb.disabled = true;
   const dm = document.getElementById("dice-msg");
-  if (dm) dm.textContent = msg;
+  if (dm) dm.textContent = "🤖 Turno de la IA Jurídica...";
+  setAiThinking("🤖 La IA va a lanzar los dados...");
+  setTimeout(aiRoll, 1400);
+}
+
+function setAiThinking(txt) {
+  const el = document.getElementById("ai-thinking");
+  if (el) el.textContent = txt || "";
+}
+
+function aiRoll() {
+  if (gameOver) return;
+  const d1 = Math.floor(Math.random()*6)+1, d2 = Math.floor(Math.random()*6)+1;
+  document.getElementById("die1").innerHTML = `<span style="font-size:44px;line-height:1;">${DICE_FACES[d1-1]}</span>`;
+  document.getElementById("die2").innerHTML = `<span style="font-size:44px;line-height:1;">${DICE_FACES[d2-1]}</span>`;
+  const total = d1 + d2;
+  const oldPos = ai.pos;
+  ai.pos = (ai.pos + total) % 40;
+  if (ai.pos < oldPos) {
+    let rent = 0;
+    ai.props.forEach(id => { rent += CELLS[id].pts; });
+    ai.score += 200 + rent;
+  }
+  setAiThinking(`🤖 La IA saca ${d1} + ${d2} = ${total} y avanza`);
+  updateTokenOnBoard();
+  setTimeout(aiResolveCell, 1200);
+}
+
+function aiResolveCell() {
+  if (gameOver) return;
+  const cell = CELLS[ai.pos];
+  if (cell.type === "prop") {
+    if (ai.props.includes(cell.id)) { setAiThinking("🤖 Cae en su propio distrito: " + cell.dist); finishAiTurn(); return; }
+    const targetIsHuman = human.props.includes(cell.id);
+    setAiThinking("🤖 Analizando artículo... (" + cell.dist + ")");
+    setTimeout(() => {
+      const correct = Math.random() < aiAccuracy;
+      if (correct) {
+        if (targetIsHuman) {
+          // Roba al humano
+          human.props = human.props.filter(id => id !== cell.id);
+          ai.props.push(cell.id);
+          ai.score += cell.pts; human.score -= cell.pts;
+          setAiThinking("🤖 Respuesta correcta · ⚔️ ¡Te robó " + cell.dist + "!");
+          showToast("🤖 La IA te robó " + cell.dist);
+        } else {
+          ai.props.push(cell.id);
+          ai.score += cell.pts;
+          setAiThinking("🤖 Respuesta correcta · conquista " + cell.dist);
+          showToast("🤖 La IA conquistó " + cell.dist);
+        }
+        const cellEl = document.getElementById("cell-"+cell.id);
+        if (cellEl) applyOwnerClass(cellEl, cell.id);
+      } else {
+        ai.score -= Math.max(100, cell.pts);
+        setAiThinking("🤖 Respuesta incorrecta · no gana " + cell.dist);
+      }
+      updateHUD(); updateStatus();
+      checkWinner();
+      finishAiTurn();
+    }, 1300);
+  } else if (cell.type === "tax") {
+    ai.score -= Math.abs(cell.pts||100);
+    setAiThinking("🤖 La IA paga impuesto");
+    updateHUD(); finishAiTurn();
+  } else if (cell.type === "rail" || cell.type === "util") {
+    ai.score += (cell.pts||50);
+    setAiThinking("🤖 La IA hace un trámite (+pts)");
+    updateHUD(); finishAiTurn();
+  } else if (cell.type === "chest") {
+    const c = CHEST_CARDS[Math.floor(Math.random()*CHEST_CARDS.length)];
+    ai.score += c.pts; setAiThinking("🤖 Caja Legal");
+    updateHUD(); finishAiTurn();
+  } else if (cell.type === "chance") {
+    const c = CHANCE_CARDS[Math.floor(Math.random()*CHANCE_CARDS.length)];
+    ai.score += c.pts; setAiThinking("🤖 Suerte Legal");
+    updateHUD(); finishAiTurn();
+  } else if (cell.corner === "go") {
+    ai.score += 200; setAiThinking("🤖 La IA está en GO (+S/200)");
+    updateHUD(); finishAiTurn();
+  } else if (cell.corner === "jail") {
+    // La IA intenta salir del desalojo de inmediato según su precisión
+    setAiThinking("🤖 La IA cae en desalojo... usando comodín");
+    setTimeout(() => {
+      if (Math.random() < aiAccuracy) { ai.score += 100; setAiThinking("🤖 La IA salió del desalojo"); }
+      else { ai.score -= 100; setAiThinking("🤖 La IA sigue en desalojo"); }
+      updateHUD(); finishAiTurn();
+    }, 1100);
+  } else {
+    setAiThinking("🤖 Casilla libre");
+    finishAiTurn();
+  }
+}
+
+function finishAiTurn() {
+  if (gameOver) return;
+  setTimeout(() => {
+    currentTurn = "human";
+    canRoll = true;
+    const rb = document.getElementById("roll-btn");
+    if (rb) rb.disabled = false;
+    setAiThinking("");
+    updateHUD();
+    const dm = document.getElementById("dice-msg");
+    if (dm) dm.textContent = inJail ? "⚖️ En desalojo · usa comodín" : ("¡Tu turno, " + playerName + "! 🎲");
+  }, 1400);
 }
 
 // ----- SALIR DEL JUEGO -----
@@ -967,10 +1233,20 @@ function restartGame() {
 }
 
 function resetState() {
-  playerPos = 0; playerScore = START_SCORE; streak = 0; maxStreak = 0;
-  ownedProps = []; inJail = false; canRoll = true; gameOver = false;
+  human.pos = 0; human.score = START_SCORE; human.props = [];
+  ai.pos = 0; ai.score = START_SCORE; ai.props = [];
+  currentTurn = "human";
+  streak = 0; maxStreak = 0;
+  inJail = false; canRoll = true; gameOver = false;
+  // Barajar banco de preguntas para esta partida
+  propOrder = shuffle(CELLS.filter(c => c.type === "prop").map(c => ({
+    q: c.q, opts: c.opts, ans: c.ans, exp: c.exp, art: c.art
+  })));
+  propIdx = 0;
+  defendBag = shuffle(DEFEND_CARDS); defendIdx = 0;
   const rb = document.getElementById("roll-btn");
-  if (rb) rb.textContent = "🎲 Lanzar dados";
+  if (rb) { rb.textContent = "🎲 Lanzar dados"; rb.disabled = false; }
+  setAiThinking("");
 }
 
 function showToast(msg) {

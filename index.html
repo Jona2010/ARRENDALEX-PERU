@@ -150,8 +150,8 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
 .sb-turn { font-size: 9px; font-weight: 800; color: #b0271b; text-align: center; margin-top: 2px; letter-spacing: 0.3px; }
 .ai-thinking { font-size: 11px; color: #b0271b; font-weight: 800; text-align: center; min-height: 14px; }
 
-.ns-diff-row { display: flex; gap: 8px; margin-bottom: 18px; justify-content: center; }
-.ns-diff { padding: 7px 14px; border-radius: 8px; border: 2px solid #555; background: #1a2e1a; color: #cde0c0; cursor: pointer; font-size: 11px; font-weight: 700; transition: all 0.2s; }
+.ns-diff-row { display: flex; gap: 6px; margin-bottom: 18px; justify-content: center; flex-wrap: wrap; }
+.ns-diff { padding: 7px 12px; border-radius: 8px; border: 2px solid #555; background: #1a2e1a; color: #cde0c0; cursor: pointer; font-size: 11px; font-weight: 700; transition: all 0.2s; }
 .ns-diff:hover, .ns-diff.sel { border-color: #c9a84c; background: #2a3e1a; color: #f0d080; }
 
 #confirm-overlay, #end-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 150; align-items: center; justify-content: center; padding: 16px; }
@@ -193,10 +193,11 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
   <input class="ns-input" id="player-name-input" type="text" placeholder="Tu nombre aquí..." maxlength="20" />
   <div class="ns-rules">
     <div class="ns-rules-title">📜 Reglas clave</div>
-    <div class="ns-rule">• Juegas contra la <b>IA Jurídica 🤖</b>: por turnos, ambos avanzan y conquistan los 22 distritos de Lima.<br>
+    <div class="ns-rule">• Juegas contra la <b>IA Jurídica 🤖</b>: por turnos, ambos avanzan y conquistan distritos de Lima.<br>
     • Para <b>ganar una propiedad</b> debes responder bien una pregunta legal; si fallas pierdes puntos.<br>
     • Si caes en una <b>propiedad del rival</b>, puedes <b>robársela</b> respondiendo una pregunta difícil.<br>
-    • <b>Gana</b> quien controle los 22 distritos, o quien tenga <b>más distritos</b> cuando ya no queden libres (desempate por puntos).<br>
+    • <b>Gana</b> el primero en conquistar <b>13 distritos</b>.<br>
+    • Empiezas con <b>1500 pts</b>: si tu capital (o el de la IA) baja de <b>1000 pts</b>, esa parte <b>pierde</b> por quiebra.<br>
     • Cada vez que <b>pasas por GO</b> ganas S/200 + la renta de tus propiedades.</div>
   </div>
   <div class="ns-label">Elige tu ficha</div>
@@ -209,9 +210,10 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
   </div>
   <div class="ns-label">Dificultad de la IA Jurídica 🤖</div>
   <div class="ns-diff-row">
-    <div class="ns-diff" data-diff="0.70" onclick="selectDiff(this)">😊 Fácil</div>
-    <div class="ns-diff sel" data-diff="0.85" onclick="selectDiff(this)">🤔 Difícil</div>
-    <div class="ns-diff" data-diff="0.95" onclick="selectDiff(this)">🧠 Experta</div>
+    <div class="ns-diff" data-diff="0.65" onclick="selectDiff(this)">😊 Fácil</div>
+    <div class="ns-diff sel" data-diff="0.78" onclick="selectDiff(this)">🙂 Media</div>
+    <div class="ns-diff" data-diff="0.88" onclick="selectDiff(this)">🤔 Difícil</div>
+    <div class="ns-diff" data-diff="0.96" onclick="selectDiff(this)">🧠 Experta</div>
   </div>
   <button class="ns-start" onclick="startBoard()">🎲 Entrar al tablero</button>
 </div>
@@ -238,10 +240,13 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
     <div class="board-grid" id="board-grid"></div>
     <div id="props-panel">
       <div class="props-title">
-        <span>🏠 Mis propiedades ganadas</span>
-        <span style="font-size:9px;color:#888;" id="props-count-lbl">0 de 22 distritos</span>
+        <span>🏠 Distritos conquistados</span>
+        <span style="font-size:9px;color:#888;" id="props-count-lbl">0 tuyos · 0 IA</span>
       </div>
-      <div class="props-list" id="props-list"><span class="props-empty">Aún no has ganado propiedades. Responde bien las preguntas para conquistarlas.</span></div>
+      <div style="font-size:10px;color:#2ecc71;font-weight:700;margin-bottom:4px;">🎩 Tuyos (verde)</div>
+      <div class="props-list" id="props-list"><span class="props-empty">Aún no has ganado distritos. Responde bien para conquistarlos antes que la IA.</span></div>
+      <div style="font-size:10px;color:#e57373;font-weight:700;margin:8px 0 4px;">🤖 De la IA Jurídica (rojo)</div>
+      <div class="props-list" id="props-list-ai"><span class="props-empty">La IA aún no ha conquistado distritos.</span></div>
     </div>
     <div id="legend">
       <div class="leg-item"><span class="leg-dot" style="background:#7B4A12;"></span>Derechos básicos</div>
@@ -301,6 +306,7 @@ body { background: #0a140a; font-family: Arial, sans-serif; display: flex; justi
 const DICE_FACES = ["⚀","⚁","⚂","⚃","⚄","⚅"];
 const START_SCORE = 1500;
 const LOSE_THRESHOLD = 1000;
+const WIN_DISTRICTS = 13;
 
 // Colores mejorados por grupo temático (alto contraste, legibles)
 const C = {
@@ -480,7 +486,7 @@ const JAIL_CARDS = [
 ];
 
 let playerName = "Jugador", playerToken = "🎩";
-let selectedToken = null, selectedDiff = 0.85, aiAccuracy = 0.85;
+let selectedToken = null, selectedDiff = 0.78, aiAccuracy = 0.78;
 let mat = [];
 
 // Jugadores
@@ -695,30 +701,34 @@ function updateStatus() {
   if (gameOver) return;
   const banner = document.getElementById("status-banner");
   banner.className = "status-banner";
-  const claimed = human.props.length + ai.props.length;
-  const free = TOTAL_DISTRICTS - claimed;
   const diff = human.props.length - ai.props.length;
-  if (diff >= 3) {
+  if (human.score < 1150) {
+    banner.classList.add("status-danger");
+    banner.innerHTML = `⚠️ ¡PELIGRO DE QUIEBRA! ${human.score} pts · si bajas de ${LOSE_THRESHOLD} pierdes`;
+  } else if (diff >= 3) {
     banner.classList.add("status-win");
-    banner.innerHTML = `🏆 ¡DOMINAS LIMA! Tú ${human.props.length} 🆚 ${ai.props.length} IA · ${free} distritos libres`;
+    banner.innerHTML = `🏆 ¡DOMINAS! Tú ${human.props.length} 🆚 ${ai.props.length} IA · meta ${WIN_DISTRICTS} distritos`;
   } else if (diff <= -3) {
     banner.classList.add("status-danger");
-    banner.innerHTML = `⚠️ ¡La IA va ganando! Tú ${human.props.length} 🆚 ${ai.props.length} IA · recupera distritos (${free} libres)`;
+    banner.innerHTML = `⚠️ ¡La IA va ganando! Tú ${human.props.length} 🆚 ${ai.props.length} IA · meta ${WIN_DISTRICTS}`;
   } else {
     banner.classList.add("status-neutral");
-    banner.innerHTML = `⚖️ Partida pareja · Tú ${human.props.length} 🆚 ${ai.props.length} IA · ${free} distritos libres`;
+    banner.innerHTML = `⚖️ Partida pareja · Tú ${human.props.length} 🆚 ${ai.props.length} IA · meta ${WIN_DISTRICTS} distritos`;
   }
 }
 
 function renderProps() {
-  const list = document.getElementById("props-list");
-  document.getElementById("props-count-lbl").textContent = human.props.length + " tuyos · " + ai.props.length + " IA · " + TOTAL_DISTRICTS + " total";
-  if (human.props.length === 0) {
-    list.innerHTML = '<span class="props-empty">Aún no has ganado distritos. Responde bien para conquistarlos antes que la IA.</span>';
-    return;
-  }
+  document.getElementById("props-count-lbl").textContent = human.props.length + " tuyos · " + ai.props.length + " IA · meta " + WIN_DISTRICTS;
+  renderPropList("props-list", human.props, "Aún no has ganado distritos. Responde bien para conquistarlos antes que la IA.");
+  renderPropList("props-list-ai", ai.props, "La IA aún no ha conquistado distritos.");
+}
+
+function renderPropList(elId, ids, emptyMsg) {
+  const list = document.getElementById(elId);
+  if (!list) return;
+  if (ids.length === 0) { list.innerHTML = '<span class="props-empty">' + emptyMsg + '</span>'; return; }
   list.innerHTML = "";
-  human.props.forEach(id => {
+  ids.forEach(id => {
     const c = CELLS[id];
     const chip = document.createElement("div");
     chip.className = "prop-chip";
@@ -1041,13 +1051,16 @@ function playerScoreGoHuman() {
   human.score += 200; updateHUD(); updateStatus();
 }
 
-// Comprueba si la partida terminó. Cierra el turno si no.
+// Comprueba si la partida terminó. 
 function checkWinner() {
   if (gameOver) return;
-  // Victoria por dominio total
-  if (human.props.length >= TOTAL_DISTRICTS) { endGame("human", "dominio"); return; }
-  if (ai.props.length >= TOTAL_DISTRICTS) { endGame("ai", "dominio"); return; }
-  // ¿Ya no quedan distritos libres? Gana por mayoría
+  // Derrota por puntaje (aplica a ambos)
+  if (human.score < LOSE_THRESHOLD) { endGame("ai", "quiebra-humano"); return; }
+  if (ai.score < LOSE_THRESHOLD) { endGame("human", "quiebra-ia"); return; }
+  // Victoria por llegar a la meta de distritos
+  if (human.props.length >= WIN_DISTRICTS) { endGame("human", "meta"); return; }
+  if (ai.props.length >= WIN_DISTRICTS) { endGame("ai", "meta"); return; }
+  // Respaldo: si se acaban los distritos sin que nadie llegue a la meta, gana la mayoría
   const claimed = human.props.length + ai.props.length;
   if (claimed >= TOTAL_DISTRICTS) {
     if (human.props.length > ai.props.length) endGame("human", "mayoria");
@@ -1064,8 +1077,13 @@ function endGame(winner, reason) {
 function showGameOver(winner, reason) {
   document.getElementById("q-overlay").classList.remove("show");
   const humanWon = winner === "human";
-  const reasonTxt = reason === "dominio" ? "Dominio total del tablero"
-    : reason === "mayoria" ? "Mayoría de distritos" : "Desempate por puntos";
+  let reasonTxt;
+  if (reason === "meta") reasonTxt = "Llegó a " + WIN_DISTRICTS + " distritos";
+  else if (reason === "mayoria") reasonTxt = "Mayoría de distritos";
+  else if (reason === "puntos") reasonTxt = "Desempate por puntos";
+  else if (reason === "quiebra-humano") reasonTxt = "Quiebra: bajaste de " + LOSE_THRESHOLD + " pts";
+  else if (reason === "quiebra-ia") reasonTxt = "La IA quebró (bajó de " + LOSE_THRESHOLD + " pts)";
+  else reasonTxt = "Fin de la partida";
   document.getElementById("end-icon").textContent = humanWon ? "🏆" : "🤖";
   document.getElementById("end-title").textContent = humanWon ? "¡Ganaste!" : "Ganó la IA Jurídica";
   document.getElementById("end-title").style.color = humanWon ? "#a5d6a7" : "#ef9a9a";
@@ -1073,9 +1091,12 @@ function showGameOver(winner, reason) {
     ? `<span class="end-rank" style="border-color:#2ecc71;color:#a5d6a7;">🥇 ${reasonTxt}</span>`
     : `<span class="end-rank" style="border-color:#e53935;color:#ef9a9a;">🤖 ${reasonTxt}</span>`;
   document.getElementById("end-score").textContent = `Tú ${human.props.length} 🆚 ${ai.props.length} IA`;
-  document.getElementById("end-msg").textContent = humanWon
-    ? `${playerName}, conquistaste Lima conociendo tus derechos de arrendatario. ¡Bien jugado!`
-    : `${playerName}, la IA Jurídica controló más distritos. Repasa los artículos y la revancha será tuya.`;
+  let msg;
+  if (reason === "quiebra-humano") msg = `${playerName}, tu capital bajó de ${LOSE_THRESHOLD} puntos y quedaste fuera de juego. ¡Repasa los artículos y vuelve a intentarlo!`;
+  else if (reason === "quiebra-ia") msg = `${playerName}, ¡hiciste quebrar a la IA Jurídica! Su capital bajó de ${LOSE_THRESHOLD} puntos. Excelente dominio del tema.`;
+  else if (humanWon) msg = `${playerName}, conquistaste Lima conociendo tus derechos de arrendatario. ¡Bien jugado!`;
+  else msg = `${playerName}, la IA Jurídica controló más distritos. Repasa los artículos y la revancha será tuya.`;
+  document.getElementById("end-msg").textContent = msg;
   document.getElementById("end-stats-row").innerHTML =
     `<div class="end-stat-box"><div class="end-stat-v">${human.props.length}</div><div class="end-stat-l">Tus distritos</div></div>
      <div class="end-stat-box"><div class="end-stat-v">${ai.props.length}</div><div class="end-stat-l">Distritos IA</div></div>
